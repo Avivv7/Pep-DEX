@@ -63,6 +63,23 @@ impl BdkWalletBackend {
     }
 }
 
+/// Sanity cap for a wallet send rate, in sat/kvB: 500 sat/vB, or ten times
+/// the chain's minimum feerate where that is higher. A flat 500 would clamp
+/// the Dogecoin family (Pepecoin, Dogecoin: 1000 sat/vB minimum) under its
+/// own floor — the same rule as the swap fee ceiling
+/// (`ChainParams::fee_ceiling_sat_kvb`). Ported from upstream #308.
+fn send_fee_cap_sat_kvb(min_feerate_sat_kvb: u64) -> u64 {
+    min_feerate_sat_kvb.saturating_mul(10).max(500_000)
+}
+
+impl BdkWalletBackend {
+    /// The resolved send rate (sat/kvB) under [`send_fee_cap_sat_kvb`].
+    fn capped_send_fee(&self, fee: SendFee) -> Result<u64> {
+        let cap = send_fee_cap_sat_kvb(self.chain().params().min_feerate_sat_kvb);
+        Ok(self.resolve_send_fee(fee)?.min(cap))
+    }
+}
+
 impl ChainBackend for BdkWalletBackend {
     fn params(&self) -> &ChainParams {
         self.backend.params()
@@ -212,7 +229,7 @@ impl ChainBackend for BdkWalletBackend {
         self.backend.wallet_send(
             address,
             amount_sat,
-            SendFee::RatePerKvb(self.resolve_send_fee(fee)?.min(500_000)),
+            SendFee::RatePerKvb(self.capped_send_fee(fee)?),
         )
     }
 
@@ -225,15 +242,13 @@ impl ChainBackend for BdkWalletBackend {
         self.backend.wallet_send_confirmed(
             address,
             amount_sat,
-            SendFee::RatePerKvb(self.resolve_send_fee(fee)?.min(500_000)),
+            SendFee::RatePerKvb(self.capped_send_fee(fee)?),
         )
     }
 
     fn wallet_send_all(&self, address: &str, fee: SendFee) -> Result<String> {
-        self.backend.wallet_send_all(
-            address,
-            SendFee::RatePerKvb(self.resolve_send_fee(fee)?.min(500_000)),
-        )
+        self.backend
+            .wallet_send_all(address, SendFee::RatePerKvb(self.capped_send_fee(fee)?))
     }
 
     fn wallet_build_funding(
@@ -249,7 +264,7 @@ impl ChainBackend for BdkWalletBackend {
         self.backend.wallet_build_funding(
             address,
             amount_sat,
-            SendFee::RatePerKvb(self.resolve_send_fee(fee)?.min(500_000)),
+            SendFee::RatePerKvb(self.capped_send_fee(fee)?),
         )
     }
 
@@ -296,5 +311,18 @@ impl ChainBackend for BdkWalletBackend {
 
     fn wallet_bumpfee(&self, txid: &str, feerate_sat_kvb: u64) -> Result<String> {
         self.backend.wallet_bumpfee(txid, feerate_sat_kvb)
+    }
+}
+
+#[cfg(test)]
+mod pepdex_fee_cap_tests {
+    use super::send_fee_cap_sat_kvb;
+
+    #[test]
+    fn send_cap_follows_the_coin_minimum() {
+        // BTC/LTC (1 sat/vB minimum): the flat 500 sat/vB cap.
+        assert_eq!(send_fee_cap_sat_kvb(1_000), 500_000);
+        // Pepecoin/Dogecoin (1000 sat/vB minimum): ten times the floor.
+        assert_eq!(send_fee_cap_sat_kvb(1_000_000), 10_000_000);
     }
 }

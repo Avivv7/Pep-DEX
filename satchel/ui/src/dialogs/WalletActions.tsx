@@ -204,9 +204,12 @@ function useFeeChoice(coinId: string): FeeChoice {
 
   // Decimal sat/vB (up to 3 places = the estimator's sat/kvB resolution).
   const customVb = parseAmount(customRate);
+  // Ceiling as the engine applies it: 500 sat/vB, or ten times the coin's own
+  // minimum where that is higher (Pepecoin/Dogecoin: 1000 sat/vB).
+  const maxVb = Math.max(500, (est?.min_sat_per_vb ?? 0) * 10);
   const rate =
     sel === "custom"
-      ? Number.isFinite(customVb) && customVb > 0 && customVb <= 500
+      ? Number.isFinite(customVb) && customVb > 0 && customVb <= maxVb
         ? customVb
         : null
       : (est?.[sel] ?? null);
