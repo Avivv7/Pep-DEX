@@ -7,7 +7,7 @@
 //! The [`ChainBackend`] trait, the Core-RPC backend (the user's own pocx
 //! node / bitcoind; wallet-qualified URL = the user's core wallet on that
 //! node) and the [`MultiBackend`] quorum live here. The Electrum transport
-//! itself was extracted to the `electrum-btcx` crate ([`ElectrumBackend`],
+//! itself was extracted to the `chain-electrum` crate ([`ElectrumBackend`],
 //! [`ElectrumPool`]); this module re-exports it and adapts it to the trait.
 
 use anyhow::{bail, Context, Result};
@@ -22,13 +22,13 @@ use crate::rpc::{RpcClient, RpcError};
 
 // The Electrum layer and the shared send/fee/txout types moved to the
 // extracted crates; re-exported so `crate::chain::…` callers are unchanged.
-pub use electrum_btcx::{
+pub use chain_electrum::{
     ChainMismatch, ElectrumBackend, ElectrumPool, SendFee, SendFeeEstimates, TxOutInfo,
 };
-pub use wallet_btcx::WalletTxInfo;
+pub use chain_wallet::WalletTxInfo;
 
-use electrum_btcx::backend::{btc_kvb_to_sat_kvb, kvb_to_vb_round};
-use electrum_btcx::SANITY_MAX_SAT_PER_VB;
+use chain_electrum::backend::{btc_kvb_to_sat_kvb, kvb_to_vb_round};
+use chain_electrum::SANITY_MAX_SAT_PER_VB;
 
 /// A wallet's balance split for DISPLAY (the wallet card's headline +
 /// pending row): `spendable_sat` matches [`ChainBackend::wallet_balance`]
@@ -809,7 +809,7 @@ impl<T: ChainBackend + ?Sized> ChainBackend for std::sync::Arc<T> {
 ///
 /// Node data-dir name: the coin's registry display name with spaces
 /// hyphenated ("Bitcoin PoCX" → "Bitcoin-PoCX"), matching the shipped
-/// coins.toml `%NODEDIR%/<Name>` defaults — %LOCALAPPDATA%\<Name> (modern
+/// coin-pack `%NODEDIR%/<Name>` defaults — %LOCALAPPDATA%\<Name> (modern
 /// Core + bitcoin-pocx) or the older %APPDATA%\<Name> on Windows,
 /// ~/Library/Application Support/<Name> on macOS, ~/.<name lowercased>
 /// elsewhere. Testnet subdir naming differs per coin family (Bitcoin
@@ -950,7 +950,7 @@ impl CoreRpcBackend {
         // returns an estimate (Core src/rpc/fees.cpp), but some wallets reject
         // anything below a higher baked-in `-mintxfee` that no RPC exposes
         // (Litecoin's is ~10 sat/vB), giving -6 "lower than the minimum fee rate
-        // setting". `min_feerate_sat_kvb` carries that per-coin floor (coins.toml
+        // setting". `min_feerate_sat_kvb` carries that per-coin floor (coin pack
         // for file coins), raised to the ESTIMATOR floor (1 sat/vB — two-floor
         // policy: only an EXPLICIT user rate may go below that, and it never
         // passes through here); applied AFTER the sanity clamp so the effective
@@ -1133,8 +1133,8 @@ impl ChainBackend for CoreRpcBackend {
                     .iter()
                     .find(|input| input.previous_output == *outpoint)
                     .context("spend tx does not spend the watched outpoint")?;
-                // pep-dex: P2SH spends carry the items in the scriptSig.
-                Ok(Some(crate::htlc::spend_items(input).unwrap_or_default()))
+                // P2SH spends carry the items in the scriptSig.
+                Ok(Some(crate::htlc::spend_items_lossy(input)))
             }
             None => Ok(None),
         }
@@ -1918,9 +1918,26 @@ impl ChainBackend for CoreRpcBackend {
 }
 
 /// [`ChainBackend`] for the extracted Electrum transport
-/// ([`electrum_btcx::ElectrumBackend`]) — a 1:1 delegation to its inherent
+/// ([`chain_electrum::ElectrumBackend`]) — a 1:1 delegation to its inherent
 /// methods. Chain data only: it has no wallet, so it cannot be the primary
 /// backend (funding and sweep addresses come from a Core-RPC wallet URL).
+/// The spend items of the input of `spend` that consumes `outpoint` (see
+/// [`crate::htlc::spend_items_lossy`]); `None` while there is no spend.
+pub(crate) fn spend_items_of(
+    spend: Option<(Transaction, u64)>,
+    outpoint: &OutPoint,
+) -> Result<Option<Vec<Vec<u8>>>> {
+    let Some((tx, _height)) = spend else {
+        return Ok(None);
+    };
+    let input = tx
+        .input
+        .iter()
+        .find(|input| input.previous_output == *outpoint)
+        .context("spend tx does not spend the watched outpoint")?;
+    Ok(Some(crate::htlc::spend_items_lossy(input)))
+}
+
 impl ChainBackend for ElectrumBackend {
     fn params(&self) -> &ChainParams {
         ElectrumBackend::params(self)
@@ -1958,11 +1975,15 @@ impl ChainBackend for ElectrumBackend {
         &self,
         outpoint: &OutPoint,
         watch_spk: &ScriptBuf,
-        _from_height: u64,
+        from_height: u64,
     ) -> Result<Option<Vec<Vec<u8>>>> {
-        // The scripthash history contains both the funding tx and any spend
-        // of it — no block scanning, so the height hint is not needed.
-        ElectrumBackend::find_spend_witness(self, outpoint, watch_spk)
+        // Read out of the full spending tx, so a legacy (P2SH) spend yields
+        // its scriptSig items — the extracted backend's own helper returns
+        // the SegWit witness only, which is empty there.
+        spend_items_of(
+            ChainBackend::find_spend_tx(self, outpoint, watch_spk, from_height)?,
+            outpoint,
+        )
     }
 
     fn find_spend_tx(
@@ -3005,7 +3026,7 @@ mod multi_backend_tests {
         // The Down state is manufactured through the public surface: a
         // dead-server dial (refused instantly on loopback) records the
         // connect failure into the shared health cell — the recorder
-        // itself is private to electrum-btcx. Unique URL — the health
+        // itself is private to chain-electrum. Unique URL — the health
         // cells are process-global, keyed by (coin, url).
         let dead = ElectrumBackend::new(btc_params(), "tcp://127.0.0.1:1").unwrap();
         assert!(dead.tip_height().is_err(), "the dead dial must fail");

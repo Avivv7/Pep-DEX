@@ -11,7 +11,7 @@
 // pactd, only appears in the advanced external-connect path where it's typed).
 export const en = {
   app: {
-    name: "PEP-DEX",
+    name: "{app}",
   },
   // In-app update notifications (sidebar version badge + dialog).
   update: {
@@ -29,16 +29,16 @@ export const en = {
   // Risk disclaimer (first-run welcome + Settings → About).
   disclaimer: {
     title: "Self-custody — your keys, your responsibility",
-    body: "PEP-DEX performs non-custodial atomic swaps: you alone hold your keys, and a profile's seed holds hot transit keys while a swap is in flight. The swap protocols (v1 HTLC and v2 Taproot/MuSig2) are reviewed and live on mainnet. MIT-licensed and provided as-is, with no warranty — back up your recovery phrase and use at your own risk.",
+    body: "{app} performs non-custodial atomic swaps: you alone hold your keys, and a merchant's seed holds hot transit keys while a swap is in flight. The swap protocols (v1 HTLC and v2 Taproot/MuSig2) are reviewed and live on mainnet. MIT-licensed and provided as-is, with no warranty — back up your recovery phrase and use at your own risk.",
   },
   nav: {
     public: "Public",
-    corkboard: "Marketplace",
+    corkboard: "Corkboard",
     postOffer: "Post an offer",
     private: "Private",
-    privateCreate: "Create private offer",
-    privateReceive: "Take a private offer",
-    privateSlips: "My private offers",
+    privateCreate: "Create slip",
+    privateReceive: "Take a slip",
+    privateSlips: "My slips",
     swaps: "Swaps",
     relays: "Network",
     wallets: "Wallets",
@@ -47,16 +47,9 @@ export const en = {
     coins: "Coins",
   },
   makeOffer: {
-    // pep-dex: plain-language additions.
-    totalSell: "You want in total ({sym})",
-    totalBuy: "You pay in total ({sym})",
-    unitMode: "Enter a price per coin instead",
-    totalMode: "Enter the total instead",
-    advanced: "Advanced settings",
-    advancedHide: "Hide advanced settings",
     title: "Post an offer",
     intro:
-      "Post a signed offer to the Marketplace. Nothing is locked — it's just an advert; withdraw any time, and a swap only starts when someone takes it and both sides fund.",
+      "Post a signed offer to the Corkboard. Nothing is locked — it's just an advert; withdraw any time, and a swap only starts when someone takes it and both sides fund.",
     give: "You give",
     want: "You receive",
     // Canonical pair + direction: pick the pair, choose Sell/Buy the base, enter
@@ -74,14 +67,14 @@ export const en = {
     balance: "Balance: {amt} {sym}",
     balanceLoading: "Balance: …",
     noCoins: "No coins configured",
-    legDown: "One of these coins' nodes is down — start it (or check Settings → Coins) before posting.",
+    legDown: "One of these coins is not connected — check it in Settings → Coins before posting.",
     // Swap-protocol pin (only offered when a pair+network supports more than
     // one). v2 label reuses coins.protoPrivate ("Private (Taproot)").
     protocol: "Swap type",
     protoStandard: "Standard (HTLC)",
     // Titles for the review/confirm dialog shown before posting (see OfferForm).
     reviewOfferTitle: "Review your offer",
-    reviewSlipTitle: "Review your offer code",
+    reviewSlipTitle: "Review your slip",
     term: "Safety timelock",
     termShort: "Short",
     termMedium: "Medium",
@@ -104,12 +97,12 @@ export const en = {
     validForMins: "{mins} min",
     validForHint:
       "How long the offer stays listed. While you're online it's kept fresh automatically; after this it expires. Closing the app withdraws it.",
-    note: "Fixed-size offer — nothing's locked until someone takes it. Amounts are on-chain; you pay network fees on top and the Marketplace charges nothing. The timelock is the auto-refund window if a swap stalls.",
+    note: "Fixed-size offer — nothing's locked until someone takes it. Amounts are on-chain; you pay network fees on top and the Corkboard charges nothing. The timelock is the auto-refund window if a swap stalls.",
     post: "Post offer",
-    makeSlip: "Create private offer",
-    slipTitle: "Your private offer code",
+    makeSlip: "Create slip",
+    slipTitle: "Your private offer slip",
     slipExplainer:
-      "Send this to your friend. They paste it into PEP-DEX to take it. Nothing is locked; it expires in {ttl}.",
+      "Send this to your friend. They paste it into {app} to take it. Nothing is locked; it expires in {ttl}.",
     copy: "Copy",
     copied: "Copied",
     makeAnother: "Make another",
@@ -118,25 +111,25 @@ export const en = {
     privateExpires: "expires {when}",
     privateExpired: "expired",
     cancel: "Cancel",
-    cancelTip: "Stop honoring this offer code — a friend who still holds it can no longer take it.",
+    cancelTip: "Stop honoring this slip — a friend who still holds it can no longer take it.",
   },
   takeSlip: {
     intro:
-      "A friend sent you a private offer code (it starts with pactoffer1:). Paste it here to review and take it — exactly like an offer from the board.",
+      "A friend sent you a private offer slip (it starts with pactoffer1:). Paste it here to review and take it — exactly like an offer from the board.",
     placeholder: "pactoffer1:…",
     take: "Review & take",
-    invalid: "That doesn't look like an offer code — it should start with pactoffer1:.",
-    previewLabel: "This offer code offers",
+    invalid: "That doesn't look like a slip — it should start with pactoffer1:.",
+    previewLabel: "This slip offers",
   },
   // PRIVATE nav group (off-market slips) — screen titles + intros. The form,
   // slip output, my-slips list and take flow reuse makeOffer.*/takeSlip.* copy.
   private: {
     createTitle: "Create a private offer",
     createIntro:
-      "Build a signed offer and hand it to a friend as an offer code over your own chat. Nothing is listed anywhere — and nothing is locked until both of you fund.",
+      "Build a signed offer and hand it to a friend as a slip over your own chat. Nothing is listed anywhere — and nothing is locked until both of you fund.",
     slipsIntro:
-      "Offer codes you've created. Anyone holding an offer code can take it until it expires; cancel one to stop honoring it before then.",
-    slipsEmptyBody: "Create a private offer to get an offer code you can send to a friend.",
+      "Slips you've created. Anyone holding a slip can take it until it expires; cancel one to stop honoring it before then.",
+    slipsEmptyBody: "Create a private offer to get a slip you can send to a friend.",
     receiveTitle: "Take a private offer",
     received: "Taken — follow it in Swaps.",
   },
@@ -153,9 +146,9 @@ export const en = {
       "The maker locks their {sym} first — you never send first. You can still cancel before you fund your side, and the engine auto-refunds after the safety timelock if the swap stalls.",
   },
   header: {
-    activeMerchant: "Active profile — click to switch or manage",
-    manageMerchants: "Manage Profiles…",
-    noMerchant: "no profile",
+    activeMerchant: "Active merchant — click to switch or manage",
+    manageMerchants: "Manage Merchants…",
+    noMerchant: "no merchant",
     openMenu: "Open menu",
     collapseMenu: "collapse menu",
     settings: "Settings",
@@ -189,37 +182,37 @@ export const en = {
       "Posting, taking, and funding a swap need two connected coins. Add them under Settings › Coins.",
     tradeCta: "Set up coins",
     takeNeedsCoins:
-      "You can review this offer code, but taking it needs both of its coins connected and live.",
+      "You can review this slip, but taking it needs both of its coins connected and live.",
   },
   merchants: {
-    title: "Your profiles",
+    title: "Your merchants",
     intro:
-      "A profile is one trading identity — its own seed and swap history. Trading under a different profile keeps contexts unlinkable (a burner identity). Your main coins live in your own wallet, not here.",
+      "A merchant is one trading identity — its own seed and swap history. Trading under a different merchant keeps contexts unlinkable (a burner identity). Your main coins live in your own wallet, not here.",
     // First-run welcome (empty merchant manager).
-    welcomeTitle: "Welcome to PEP-DEX",
+    welcomeTitle: "Welcome to {app}",
     welcomeIntro:
-      "PEP-DEX trades under a “profile” — one trading identity with its own seed. You have none yet: create a fresh one, or import an existing recovery phrase to get started.",
-    importMerchant: "Import a profile",
-    none: "No profiles yet.",
+      "{app} trades under a “merchant” — one trading identity with its own seed. You have none yet: create a fresh one, or import an existing recovery phrase to get started.",
+    importMerchant: "Import a merchant",
+    none: "No merchants yet.",
     switch: "switch",
-    newMerchant: "New profile",
-    thisMerchant: "this profile",
-    nameLabel: "Profile name",
+    newMerchant: "New merchant",
+    thisMerchant: "this merchant",
+    nameLabel: "Merchant name",
     namePlaceholder: "e.g. Main",
     rename: "Rename",
     introFirst:
-      "Set up your first trading identity (a “profile”). It holds only hot transit keys for in-flight swaps — your main coins stay in your own wallet.",
-    introNew: "A new profile is a fresh, separate identity with its own seed and swap history.",
+      "Set up your first trading identity (a “merchant”). It holds only hot transit keys for in-flight swaps — your main coins stay in your own wallet.",
+    introNew: "A new merchant is a fresh, separate identity with its own seed and swap history.",
     // UI-5 merchant selector (phoenix wallet-selector parity).
     createNew: "Create new",
     import: "Import",
-    load: "Load Profile",
+    load: "Load Merchant",
     loaded: "loaded",
     locked: "locked",
     lockedTip: "Encrypted seed — unlock with your passphrase when you load it.",
     close: "Close",
     idLabel: "folder",
-    switching: "Switching profile…",
+    switching: "Switching merchant…",
     switchingBody: "Relaunching the engine against that folder.",
   },
   // Seed create/import (SeedForm) + counterparty + status.
@@ -232,15 +225,15 @@ export const en = {
     recoveryLabel: "Recovery phrase",
     encrypt: "Encrypt",
     encryptDesc:
-      "A passphrase protects the seed at rest. You enter it once per session — PEP-DEX never stores it. Note: unattended auto-refund pauses after a restart until you re-enter it.",
+      "A passphrase protects the seed at rest. You enter it once per session — {app} never stores it. Note: unattended auto-refund pauses after a restart until you re-enter it.",
     noPassphrase: "No passphrase (recommended)",
     noPassphraseDesc:
-      "Auto-refund keeps working through reboots with nothing to enter — this is only a hot transit seed. Cost: file/host access exposes this profile's transit keys + identity.",
+      "Auto-refund keeps working through reboots with nothing to enter — this is only a hot transit seed. Cost: file/host access exposes this merchant's transit keys + identity.",
     passphraseLabel: "Passphrase",
     passphrasePlaceholder: "choose a passphrase",
     revealTitle: "Write down your recovery phrase",
     revealBody:
-      "Anyone with these words controls this profile's hot keys. PEP-DEX keeps no copy — store it offline. You'll confirm a few words next.",
+      "Anyone with these words controls this merchant's hot keys. {app} keeps no copy — store it offline. You'll confirm a few words next.",
     ackLabel: "I have written down my recovery phrase.",
     // Multi-step onboarding (create/import -> secret -> confirm -> passphrase).
     chooseTitle: "Set up {label}",
@@ -329,10 +322,10 @@ export const en = {
   status: {
     notConnectedTitle: "Not connected to the engine",
     disconnectedBody:
-      "PEP-DEX can't reach the engine. It may still be starting, or the active profile's node connections may be down. Retry, or switch profile from the selector up top.",
-    openInSatchel: "Open this in PEP-DEX",
+      "{app} can't reach the engine. It may still be starting, or the active merchant's node connections may be down. Retry, or switch merchant from the selector up top.",
+    openInSatchel: "Open this in {app}",
     noTauriBody:
-      "This is PEP-DEX's UI — it needs the Tauri bridge to reach the engine. Launch the desktop app (cargo tauri dev) rather than a browser.",
+      "This is {app}'s UI — it needs the Tauri bridge to reach the engine. Launch the desktop app (cargo tauri dev) rather than a browser.",
   },
   settings: {
     title: "Settings",
@@ -347,11 +340,11 @@ export const en = {
     themeDark: "Dark",
     themeLight: "Light",
     themeSystem: "System",
-    themeHint: "Choose how PEP-DEX looks. System follows your OS setting.",
+    themeHint: "Choose how {app} looks. System follows your OS setting.",
     language: "Language",
     languageHint: "More languages land as translations are contributed.",
     network: "Network",
-    boards: "Marketplaces",
+    boards: "Corkboards",
     boardsDesc:
       "Optional self-hosted HTTP boards. Add any you trust; leave empty to rely on Nostr.",
     boardsNone: "None configured",
@@ -369,7 +362,7 @@ export const en = {
     // Fees tab — fee-bump policy (per active merchant).
     tabFees: "Fees",
     fees: "Fee bumping",
-    feesScope: "These settings apply to the active profile.",
+    feesScope: "These settings apply to the active merchant.",
     feesIntro:
       "Safety/cost trade-offs for fee bumps, not required setup. New values apply to future bumps; swaps already funded keep the policy they were funded under.",
     feeMax: "Max feerate (sat/vB)",
@@ -383,7 +376,12 @@ export const en = {
     feeSaved: "Saved",
     feeReset: "Reset to defaults",
     coins: "Coins & nodes",
-    coinsHint: "Connect each coin to your own node. Genesis is checked before anything is saved.",
+    coinsHint: "Connect each coin through Electrum servers or your own node. Genesis is checked before anything is saved.",
+    // Expert options (shown only when the brand hides shipped coins).
+    expert: "Expert options",
+    allCoins: "Show all coins",
+    allCoinsHint:
+      "{app} hides some coins the swap engine supports. Switch this on to set up and trade them too. They are less tested here: start with small amounts.",
     about: "About",
     version: "Version {version}",
     updateUpToDate: "Up to date",
@@ -396,14 +394,14 @@ export const en = {
       "This install's id. If you run the same seed on more than one machine, each drives its own swaps — the others show up read-only as \"Another machine\" in the swaps dock, and you can take them over here if one stops. Multi-machine use is for failover and recovery, not trading from two machines at once (they share one balance).",
     trustModel: "Where your keys live",
     trustModelBody:
-      "Secrets live in the engine, never in PEP-DEX. The profile seed sits in the engine's data folder (encrypted or plaintext — your choice); PEP-DEX stores no seed or passphrase. The seed is hot by design (transit keys only) — sweep sizable proceeds to your own cold wallet.",
+      "Secrets live in the engine, never in {app}. The merchant seed sits in the engine's data folder (encrypted or plaintext — your choice); {app} stores no seed or passphrase. The seed is hot by design (transit keys only) — sweep sizable proceeds to your own cold wallet.",
   },
   coins: {
     intro:
-      "Your coins connect automatically through public community servers — nothing to set up. Each server is checked first, so your coins can never land on the wrong network. Here you can switch servers or use your own node.",
+      "Connect each coin through public Electrum servers (no node needed; the wallet lives on your Pact seed) or, where the coin supports it, through your own node and its wallet. That wallet funds your swap legs and receives the proceeds. Before anything is saved, {app} checks the genesis block so funds can never be sent to the wrong chain. Connections are shared across all your merchants.",
     networkBadge: "Configuring for the {network} network",
     needMerchant:
-      "Connect a profile first — coin setup needs the engine running. Use the profile selector at the top right.",
+      "Connect a merchant first — coin setup needs the engine running. Use the merchant selector at the top right.",
     pairsTitle: "Trading pairs",
     pairsHint:
       "Pairs are derived from what each coin can do — there is no fixed list. A pair opens once both of its coins are connected.",
@@ -427,7 +425,7 @@ export const en = {
     // CoinSetup dialog.
     setupTitle: "Connect {coin}",
     setupIntro:
-      "Point PEP-DEX at your own {sym} node. Nothing is saved until the node passes a genesis-block check — your funds only ever touch the real {sym} chain.",
+      "Choose how {app} connects to {sym}. Nothing is saved until the connection passes a genesis-block check — your funds only ever touch the real {sym} chain.",
     confirmationsLabel: "Confirmations before final",
     confirmationsHint:
       "How deep a funding or redeem on this chain must be before a swap acts on it — the reorg-safety margin. Allowed range {min}–{max}; leave blank for the recommended default ({default}), which is also the maximum.",
@@ -468,7 +466,7 @@ export const en = {
     connRpcLocal: "RPC (local)",
     connRpcRemote: "RPC (remote)",
     connElectrumLocal: "Electrum (local)",
-    connElectrumRemote: "Community servers",
+    connElectrumRemote: "Electrum (remote)",
     connRpcTip:
       "This coin talks to a Bitcoin-Core-style node over RPC; the node's wallet funds swaps.",
     connElectrumTip:
@@ -483,24 +481,36 @@ export const en = {
     electrumNeedUrl: "Enter at least one Electrum server URL (tcp:// or ssl://).",
     electrumBadUrl: "Electrum URLs must start with tcp:// or ssl:// — got: {url}",
     validateServers: "Validate servers",
-    // Template picker (a coins.toml coin the engine version doesn't support).
+    // Template picker (a coin pack the engine did not load).
     unsupportedByEngine: "Unsupported",
     unsupportedByEngineTip:
-      "This coin is defined in coins.toml but not built into this version of the engine, so it can't be traded.",
+      "The engine did not load this coin's pack, so it can't be traded. Restart {app} after adding a coin pack; if it stays unsupported, the pack is invalid.",
+    // A coin from a pack the user dropped in (not shipped with the build).
+    unofficial: "Unofficial",
+    unofficialTip:
+      "This coin comes from a coin pack added on this computer, not one shipped with {app}. Only trade it if you trust where the pack came from.",
+  },
+  errors: {
+    funds: "Not enough coins for this (fees included).",
+    network: "No connection to the server. Check your internet and try again in a moment.",
+    engine: "{app} is still starting. Please wait a moment and try again.",
+    passphrase: "The password is not correct.",
+    address: "This address is not valid for this coin.",
+    tooSmall: "The amount is too small.",
   },
   coinWizard: {
+    connectAll: "Connect all via Electrum",
+    connectAllHint: "No node needed: connects every coin that has public servers.",
+    connectAllFailed: "Could not connect: {coins}",
     title: "Connect your coins",
     intro:
-      "Pick at least two coins and point each at your own node. A swap needs two chains, so trading unlocks once two nodes are connected and live. You can add or change coins later in Settings.",
+      "Pick at least two coins and connect each one through Electrum servers (no node needed) or your own node. A swap needs two chains, so trading unlocks once two coins are connected and live. You can add or change coins later in Settings.",
     progress: "{count} of {min} coins connected",
     continue: "Continue",
     live: "Live",
-    nodeDown: "Node down",
+    nodeDown: "Not connected",
   },
   wallets: {
-    // pep-dex: plain-language additions.
-    qrAlt: "QR code of the address",
-    copyAddress: "Copy address",
     // Degraded, not dead (issues #98/#100): a minority of the coin's
     // Electrum fleet — possibly the wallet-home server — is down while
     // healthy servers cover.
@@ -509,11 +519,11 @@ export const en = {
       "The wallet server is unreachable — the balance may be stale, and sends fall over to backup servers.",
     degradedViewsTip: "{down} of {total} Electrum servers are down — backup servers are covering.",
     intro:
-      "Your coins for swapping. Only you hold the keys — PEP-DEX never holds your coins.",
+      "These are your own wallets, on your Pact seed or in your own node (the ones the engine uses to fund swaps and receive proceeds) — your keys, your machine. {app} never holds your coins.",
     hotSeedNudge:
-      "Keep only what you want to swap here. For savings, use your own wallet.",
+      "This is a spending wallet on a hot seed, not a vault — sweep sizable balances to your own cold/core wallet.",
     notConnected: "Not connected",
-    notConnectedBody: "Connect a profile first — the wallet view needs the engine running.",
+    notConnectedBody: "Connect a merchant first — the wallet view needs the engine running.",
     noCoins: "No coins set up yet",
     noCoinsBody: "Connect a coin in Settings → Coins and its wallet appears here.",
     goToCoins: "Go to Coins",
@@ -539,6 +549,8 @@ export const en = {
       "A fresh address from your pact-seed wallet. Coins sent here appear in the balance once confirmed.",
     receiveIntroRpc:
       "A fresh address from your node's wallet. Coins sent here appear in the balance once confirmed.",
+    qrAlt: "QR code of the address",
+    copyAddress: "Copy address",
     receiveFreshNote:
       "Every time you open this dialog you get a fresh address. Old addresses keep working — fresh ones are just better for privacy.",
     sendTitle: "Send {sym}",
@@ -596,17 +608,17 @@ export const en = {
     bumpConfirm: "Bump fee",
   },
   corkboard: {
-    noBoardTitle: "No Marketplace connected",
+    noBoardTitle: "No Corkboard connected",
     noBoardBody:
-      "A Marketplace is a shared bulletin board where makers pin offers. It never matches trades or holds coins — point PEP-DEX at one you trust to browse and post.",
+      "A Corkboard is a shared bulletin board where makers pin offers. It never matches trades or holds coins — point {app} at one you trust to browse and post.",
     noPairs: "No pairs available",
-    board: "Marketplace",
+    board: "Corkboard",
     boardSettings: "Configure in Settings",
     filterAll: "All",
     filterMine: "Mine",
     allPairs: "All pairs",
     wireMismatchTip:
-      "This offer was posted by an incompatible PEP-DEX release — one of you needs to update before you can trade.",
+      "This offer was posted by an incompatible {app} release — one of you needs to update before you can trade.",
     allPairsTip:
       "Browse every pair on the board, including coins you haven't set up — those offers are view-only until you connect the coin.",
     noOffers: "No offers you can take right now",
@@ -617,7 +629,7 @@ export const en = {
     offerStagedTip:
       "Posted from this device and waiting to be confirmed back from a relay. It's advertising; it becomes live once a relay echoes it.",
     take: "Take offer",
-    legDown: "One of this pair's nodes is down — start it (or check Settings → Coins) before taking.",
+    legDown: "One coin of this pair is not connected — check it in Settings → Coins before taking.",
     withdraw: "Withdraw",
     withdrawTip: "Withdraw instantly — an offer never locks funds",
     safetyRefund: "safety refund",
@@ -683,7 +695,7 @@ export const en = {
     noneBody: "Add a Nostr relay in Settings → Network to publish and receive offers over the network.",
     goToNetwork: "Go to Settings",
     notConnected: "Not connected",
-    notConnectedBody: "The relay view needs the engine running — connect a profile first.",
+    notConnectedBody: "The relay view needs the engine running — connect a merchant first.",
   },
   swaps: {
     title: "Swaps",
@@ -692,10 +704,10 @@ export const en = {
     // crypto venues — but localizable per language.
     maker: "Maker",
     taker: "Taker",
-    hint: "Your full ledger — in-flight swaps on top, finished trades below. You can also act on live swaps from the Marketplace.",
+    hint: "Your full ledger — in-flight swaps on top, finished trades below. You can also act on live swaps from the Corkboard.",
     activeTitle: "In flight",
     historyTitle: "History",
-    none: "No swaps yet — take an offer on the Marketplace.",
+    none: "No swaps yet — take an offer on the Corkboard.",
     // Active-swaps dock action buttons + the refund-time label.
     cancel: "cancel",
     dump: "dump logs",
@@ -707,8 +719,8 @@ export const en = {
     cancelTitle: "Cancel this swap?",
     cancelConfirm: "Cancel swap",
     cancelKeep: "Keep it",
-    // Abort reason recorded on the swap when cancelled from PEP-DEX.
-    cancelReason: "cancelled in PEP-DEX",
+    // Abort reason recorded on the swap when cancelled from Satchel.
+    cancelReason: "cancelled in {app}",
     cancelBody:
       "This abandons the swap before you've funded. Nothing of yours is locked yet, so you lose nothing — the offer just won't complete.",
     // Multi-machine (#122): swaps driven by ANOTHER machine on the same seed
@@ -749,16 +761,15 @@ export const en = {
     },
   },
   fees: {
-    // pep-dex: plain-language additions.
-    total: "Fees in total: about {give} + {get}",
-    details: "Show details",
-    hideDetails: "Hide details",
     title: "Network cost preview",
     estimated: "estimated",
     provisionalNote: "This pactd build doesn't expose fee estimation yet.",
     summary: "A swap is 2 on-chain transactions you pay for: funding on the give-chain, redeem on the receive-chain.",
     fallbackTip: "A node was unreachable, so a conservative default fee rate was used — treat these as a guess.",
     ifItStalls: "(if it stalls)",
+    total: "Fees in total: about {give} + {get}",
+    details: "Show details",
+    hideDetails: "Hide details",
   },
   funds: {
     // Shown in the review dialog while the pre-flight balance/fee check streams
@@ -792,18 +803,18 @@ export const en = {
     expand: "Expand log",
     // Activity-log lines emitted by the frontend. `{err}` carries a raw engine
     // message (itself not translated — it comes from pactd over the wire).
-    noTauri: "not running inside PEP-DEX — this UI needs the Tauri bridge",
+    noTauri: "not running inside {app} — this UI needs the Tauri bridge",
     startupError: "startup: {err}",
     notConnected: "not connected: {err}",
     connected: "connected to pactd {version}",
     listcoinsError: "listcoins: {err}",
-    switchedMerchant: "switched to profile {id}",
-    renamedMerchant: "renamed profile to {name}",
-    renameMerchantError: "rename profile: {err}",
-    switchMerchantError: "switch profile: {err}",
-    loadMerchantError: "load profile: {err}",
-    merchantCreated: "profile {id} created",
-    merchantReady: "profile ready",
+    switchedMerchant: "switched to merchant {id}",
+    renamedMerchant: "renamed merchant to {name}",
+    renameMerchantError: "rename merchant: {err}",
+    switchMerchantError: "switch merchant: {err}",
+    loadMerchantError: "load merchant: {err}",
+    merchantCreated: "merchant {id} created",
+    merchantReady: "merchant ready",
     actionOk: "{action} {id}: ok",
     actionError: "{action} {id}: {err}",
     diagCopied: "diagnostics for {id} copied ({count} log lines) — paste to the devs",
@@ -821,7 +832,7 @@ export const en = {
     offerDismissed: "offer {id} dismissed — stays withdrawn",
     offerDismissedDeadPair: "offer {id} dismissed — its pair is no longer configured",
     dismissError: "dismiss offer {id}: {err}",
-    createdSlip: "created a private offer code — send it to your friend",
+    createdSlip: "created a private offer slip — send it to your friend",
     tookPrivateOffer: "took private offer {id} — it now appears in your active swaps",
     cancelledPrivateOffer: "cancelled private offer {id}",
     cancelError: "cancel: {err}",
@@ -875,19 +886,6 @@ export const en = {
   // Live active-swap progress line (observability). Only these labels are
   // translatable; counts, feerate and the "+N blocks" number are data.
   progress: {
-    // pep-dex: plain-language additions.
-    step: "Step {n} of 4",
-    step1: "Partner found — preparing the swap",
-    step2: "Your coins are being locked safely",
-    step3: "Both sides locked — finishing up",
-    step4: "Almost done — your coins are arriving",
-    eta: "about {min} min left",
-    calm: "Nothing to do — just leave PEP-DEX open. If a swap can't finish, your coins come back automatically.",
-    offTip: "If your computer turns off, your coins stay safe. Turn it on and open PEP-DEX again — the swap continues. If it can't finish, you get your coins back automatically once the safety time has passed.",
-    state: {
-      refunded: "Refunded",
-      aborted: "Cancelled",
-    },
     awaitingLock: "Awaiting their lock",
     awaitingOurLock: "Awaiting your lock",
     awaitingClaim: "Awaiting their claim",
@@ -906,7 +904,7 @@ export const en = {
     tab: "Notifications",
     section: "Desktop notifications",
     intro:
-      "Swaps take a while and run on their own — get an OS notification when one hits a milestone while PEP-DEX is in the background. Nothing fires while you're looking at the window.",
+      "Swaps take a while and run on their own — get an OS notification when one hits a milestone while {app} is in the background. Nothing fires while you're looking at the window.",
     master: "Enable notifications",
     masterHint: "Master switch — turns every notification below on or off.",
     evStarted: "Swap started",
@@ -920,22 +918,22 @@ export const en = {
     evReorg: "Reorg warnings",
     evReorgHint: "A chain reorganization touched a swap you're in — being re-checked.",
     test: "Send a test notification",
-    testTitle: "PEP-DEX",
+    testTitle: "{app}",
     testBody: "Notifications are working.",
     denied:
-      "The OS is blocking notifications — allow PEP-DEX in your system notification settings.",
+      "The OS is blocking notifications — allow {app} in your system notification settings.",
     testSent:
-      "Handed to the OS. If no toast appeared: development (unpackaged) builds are often suppressed — Windows only reliably shows toasts for installed apps. The installed PEP-DEX notifies normally; also check Do Not Disturb / notification settings.",
+      "Handed to the OS. If no toast appeared: development (unpackaged) builds are often suppressed — Windows only reliably shows toasts for installed apps. The installed {app} notifies normally; also check Do Not Disturb / notification settings.",
     titleStarted: "Swap started",
     titleLocks: "Swap update",
     titleCompleted: "Swap completed",
     titleFailed: "Swap not completed",
     titleReorg: "Reorg warning",
     reorgBody: "{coin}: chain reorganization detected — confirmations are being re-checked.",
-    trayNone: "PEP-DEX — no swaps in flight",
-    trayOne: "PEP-DEX — 1 swap in flight",
-    trayMany: "PEP-DEX — {count} swaps in flight",
-    trayOpen: "Open PEP-DEX",
+    trayNone: "{app} — no swaps in flight",
+    trayOne: "{app} — 1 swap in flight",
+    trayMany: "{app} — {count} swaps in flight",
+    trayOpen: "Open {app}",
     trayQuit: "Quit",
   },
   exit: {
@@ -947,7 +945,7 @@ export const en = {
     liveBodyMany:
       "{count} swaps are mid-flight. They're governed by on-chain timelocks — the engine must keep running to redeem or refund before the deadline.",
     keepRunningExplain:
-      "Closing the window keeps the engine running in the background, so it finishes the swap headless. You can reopen PEP-DEX any time to check on it.",
+      "Closing the window keeps the engine running in the background, so it finishes the swap headless. You can reopen {app} any time to check on it.",
     forceQuitWarn: "Force-quitting now stops the engine and can lose funds.",
     // {word} is the confirm word below; a translation may localize both together.
     typeToConfirm: "To force-quit anyway, type {word} below.",
@@ -958,45 +956,36 @@ export const en = {
     forceQuit: "Force-quit",
     offersTitle: "You have offers posted",
     offersBodyOne:
-      "1 offer of yours is still on the Marketplace. Offers lock nothing, but leaving it up means counterparties can still take it while PEP-DEX is closed — the engine will service the take.",
+      "1 offer of yours is still on the Corkboard. Offers lock nothing, but leaving it up means counterparties can still take it while {app} is closed — the engine will service the take.",
     offersBodyMany:
-      "{count} offers of yours are still on the Marketplace. Offers lock nothing, but leaving them up means counterparties can still take them while PEP-DEX is closed — the engine will service the takes.",
+      "{count} offers of yours are still on the Corkboard. Offers lock nothing, but leaving them up means counterparties can still take them while {app} is closed — the engine will service the takes.",
     withdrawExit: "Withdraw all & exit",
-    // Keep-running hand-off failed before the engine was detached: PEP-DEX
+    // Keep-running hand-off failed before the engine was detached: Satchel
     // stays open on purpose (closing now would STOP the engine).
     handoffFailed:
-      "Could not hand the engine off to keep running: {err}. PEP-DEX stays open and the engine keeps watching your swaps — fix the problem and try again.",
+      "Could not hand the engine off to keep running: {err}. {app} stays open and the engine keeps watching your swaps — fix the problem and try again.",
   },
   unlock: {
-    title: "Unlock profile",
+    title: "Unlock merchant",
     body:
-      "This profile's seed is encrypted. Enter its passphrase to unlock it for this session — PEP-DEX holds it in memory only and forgets it on exit.",
-    switchMerchant: "Switch profile",
+      "This merchant's seed is encrypted. Enter its passphrase to unlock it for this session — {app} holds it in memory only and forgets it on exit.",
+    switchMerchant: "Switch merchant",
     unlock: "Unlock",
   },
   // Manual Cashrate (issue #56) — display-only "~Cash" equivalents derived from
   // user-entered per-coin anchors. Currency-NEUTRAL on purpose: the user thinks
-  // in whatever money they think in (EUR, USD, RMB, …) and PEP-DEX never names
+  // in whatever money they think in (EUR, USD, RMB, …) and Satchel never names
   // it. Deliberately manual: BTCX is unlisted so no feed could price it, and
-  // PEP-DEX makes no external calls. The rate entry lives in the sidebar.
+  // Satchel makes no external calls. The rate entry lives in the sidebar.
   fx: {
-    cashrate: "My rate ({sym})",
+    cashrate: "Cashrate ({sym})",
     cashrateTip:
-      "What you call 1 {sym} in your own money — EUR, USD, RMB, whatever you think in. Every ~Cash figure derives from your rates, remembered per coin. Display-only — PEP-DEX never fetches prices.",
+      "What you call 1 {sym} in your own money — EUR, USD, RMB, whatever you think in. Every ~Cash figure derives from your rates, remembered per coin. Display-only — {app} never fetches prices.",
     cashrateNoContext:
-      "Greyed here — the rate binds to the pair you're looking at. Open the Marketplace or an offer form to set the rate for its quote coin.",
+      "Greyed here — the rate binds to the pair you're looking at. Open the Corkboard or an offer form to set the rate for its quote coin.",
     cashUnit: "~Cash",
     refTip:
-      "At your own rate — your reference, not a market price. Both legs of an offer are worth the same at its own price. Set rates via the header chip.",
-  },
-  // pep-dex: plain-language error explanations (technical detail follows in brackets).
-  errors: {
-    funds: "Not enough coins for this (fees included).",
-    network: "No connection to the server. Check your internet and try again in a moment.",
-    engine: "PEP-DEX is still starting. Please wait a moment and try again.",
-    passphrase: "The password is not correct.",
-    address: "This address is not valid for this coin.",
-    tooSmall: "The amount is too small.",
+      "At your own Cashrate — your reference, not a market price. Both legs of an offer are worth the same at its own price. Set rates via the header chip.",
   },
   common: {
     cancel: "Cancel",

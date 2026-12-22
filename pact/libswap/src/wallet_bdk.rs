@@ -1,9 +1,9 @@
 //! Nodeless on-chain wallet — bdk over the raw Electrum machinery
 //! (docs/design/NODELESS_WALLET.md, epic #58).
 //!
-//! The wallet itself was extracted to the `wallet-btcx` crate:
+//! The wallet itself was extracted to the `chain-wallet` crate:
 //! [`WalletManager`] (per-coin bdk wallet cache + background sync workers)
-//! and [`wallet_btcx::BdkWalletBackend`] (chain data over Electrum, wallet
+//! and [`chain_wallet::BdkWalletBackend`] (chain data over Electrum, wallet
 //! ops over bdk, with the swap-funding primitives under its `swap-support`
 //! feature). What stays here is the engine-facing adapter: a thin
 //! [`BdkWalletBackend`] wrapper implementing the [`ChainBackend`] trait —
@@ -24,17 +24,23 @@ use crate::chain::{ChainBackend, ElectrumBackend, SendFee, TxOutInfo, WalletTxIn
 use crate::params::ChainParams;
 
 // The extracted wallet layer, re-exported under the old module path.
-pub use electrum_btcx::sync::{WalletEntry, WalletHandle};
-pub use electrum_btcx::worker::SyncWorker;
-pub use wallet_btcx::WalletManager;
+pub use chain_electrum::sync::{WalletEntry, WalletHandle};
+pub use chain_electrum::worker::SyncWorker;
+pub use chain_wallet::WalletManager;
 
-/// The nodeless primary backend: [`wallet_btcx::BdkWalletBackend`] adapted
+/// The nodeless primary backend: [`chain_wallet::BdkWalletBackend`] adapted
 /// to the engine's [`ChainBackend`] trait. Chain reads ride the wallet HOME
 /// server's pooled connection; the nine `wallet_*` operations — the ones
 /// only a Core-RPC wallet URL could serve until the nodeless wallet — are
 /// served by bdk.
 pub struct BdkWalletBackend {
-    backend: wallet_btcx::BdkWalletBackend,
+    backend: chain_wallet::BdkWalletBackend,
+}
+
+/// Sanity cap for a wallet send rate, in sat/kvB: 500 sat/vB, or ten times
+/// the chain's minimum feerate where that is higher.
+fn send_fee_cap_sat_kvb(min_feerate_sat_kvb: u64) -> u64 {
+    min_feerate_sat_kvb.saturating_mul(10).max(500_000)
 }
 
 impl BdkWalletBackend {
@@ -50,7 +56,7 @@ impl BdkWalletBackend {
         wallet: Option<(WalletHandle, Arc<SyncWorker>)>,
     ) -> Self {
         Self {
-            backend: wallet_btcx::BdkWalletBackend::new(params, chain, views, wallet),
+            backend: chain_wallet::BdkWalletBackend::new(params, chain, views, wallet),
         }
     }
 
@@ -60,6 +66,16 @@ impl BdkWalletBackend {
     /// into the [`ChainBackend`] impl on `Arc<ElectrumBackend>`.
     fn chain(&self) -> &ElectrumBackend {
         self.backend.chain().as_ref()
+    }
+
+    /// The resolved send rate (sat/kvB) under the wallet's sanity cap:
+    /// 500 sat/vB, or ten times the chain's own minimum where that is
+    /// higher. A flat 500 would clamp the Dogecoin family (1000 sat/vB
+    /// minimum) under its own floor; the rule matches
+    /// `FeeBumpPolicy::chain_ceiling_sat_kvb`.
+    fn capped_send_fee(&self, fee: SendFee) -> Result<u64> {
+        let cap = send_fee_cap_sat_kvb(self.chain().params().min_feerate_sat_kvb);
+        Ok(self.resolve_send_fee(fee)?.min(cap))
     }
 }
 
@@ -109,10 +125,14 @@ impl ChainBackend for BdkWalletBackend {
         &self,
         outpoint: &OutPoint,
         watch_spk: &ScriptBuf,
-        _from_height: u64,
+        from_height: u64,
     ) -> Result<Option<Vec<Vec<u8>>>> {
-        // Electrum searches by script history — no height hint needed.
-        self.chain().find_spend_witness(outpoint, watch_spk)
+        // Via the full spending tx: a legacy (P2SH) spend keeps its items in
+        // the scriptSig, which the witness-only lookup would miss.
+        crate::chain::spend_items_of(
+            ChainBackend::find_spend_tx(self.chain(), outpoint, watch_spk, from_height)?,
+            outpoint,
+        )
     }
 
     fn find_spend_tx(
@@ -212,7 +232,7 @@ impl ChainBackend for BdkWalletBackend {
         self.backend.wallet_send(
             address,
             amount_sat,
-            SendFee::RatePerKvb(self.resolve_send_fee(fee)?.min(500_000)),
+            SendFee::RatePerKvb(self.capped_send_fee(fee)?),
         )
     }
 
@@ -225,15 +245,13 @@ impl ChainBackend for BdkWalletBackend {
         self.backend.wallet_send_confirmed(
             address,
             amount_sat,
-            SendFee::RatePerKvb(self.resolve_send_fee(fee)?.min(500_000)),
+            SendFee::RatePerKvb(self.capped_send_fee(fee)?),
         )
     }
 
     fn wallet_send_all(&self, address: &str, fee: SendFee) -> Result<String> {
-        self.backend.wallet_send_all(
-            address,
-            SendFee::RatePerKvb(self.resolve_send_fee(fee)?.min(500_000)),
-        )
+        self.backend
+            .wallet_send_all(address, SendFee::RatePerKvb(self.capped_send_fee(fee)?))
     }
 
     fn wallet_build_funding(
@@ -249,7 +267,7 @@ impl ChainBackend for BdkWalletBackend {
         self.backend.wallet_build_funding(
             address,
             amount_sat,
-            SendFee::RatePerKvb(self.resolve_send_fee(fee)?.min(500_000)),
+            SendFee::RatePerKvb(self.capped_send_fee(fee)?),
         )
     }
 
@@ -296,5 +314,21 @@ impl ChainBackend for BdkWalletBackend {
 
     fn wallet_bumpfee(&self, txid: &str, feerate_sat_kvb: u64) -> Result<String> {
         self.backend.wallet_bumpfee(txid, feerate_sat_kvb)
+    }
+}
+
+#[cfg(test)]
+mod send_fee_cap_tests {
+    use super::send_fee_cap_sat_kvb;
+
+    #[test]
+    fn cap_never_sits_under_the_chain_minimum() {
+        // Bitcoin-scaled chains (0.1 to 10 sat/vB minimum): the flat 500 sat/vB.
+        assert_eq!(send_fee_cap_sat_kvb(100), 500_000);
+        assert_eq!(send_fee_cap_sat_kvb(10_000), 500_000);
+        // Dogecoin family, 1000 sat/vB minimum: the cap rises above the floor.
+        let doge = crate::registry::lookup("doge", crate::params::Network::Mainnet).unwrap();
+        assert!(send_fee_cap_sat_kvb(doge.min_feerate_sat_kvb) >= doge.min_feerate_sat_kvb);
+        assert_eq!(send_fee_cap_sat_kvb(1_000_000), 10_000_000);
     }
 }

@@ -19,6 +19,12 @@ nobody in between ever holds your coins — not even PEP-DEX.
 | PEP ↔ BTC | Hash-time-locked contract (HTLC) on both chains |
 | PEP ↔ DOGE | Hash-time-locked contract (HTLC) on both chains |
 
+PEP-DEX is [Satchel](https://github.com/PoC-Consortium/satchel) with its own
+name, look and choice of coins. Both apps share one marketplace: an offer posted
+in PEP-DEX can be taken in Satchel 1.1 or newer and the other way round. (Satchel
+hides Pepecoin and Dogecoin until its user turns on *Settings → Coins → Show all
+coins*.)
+
 Pepecoin and Dogecoin have no SegWit, so their side of a swap uses classic
 P2SH scripts. Both are merge-mined (AuxPoW); PEP-DEX understands their block
 headers natively.
@@ -28,8 +34,8 @@ headers natively.
 Test builds for **macOS (Apple Silicon and Intel)**, **Windows** and **Linux**
 are built automatically by GitHub Actions:
 
-1. Open [Actions → PEP-DEX Build](../../actions/workflows/pep-build.yml) and pick the newest green run.
-2. Scroll down to **Artifacts** and download the file for your computer.
+1. Open [Actions → Release Satchel](../../actions/workflows/release.yml) and pick the newest green run.
+2. Scroll down to **Artifacts** and download the file for your computer, for example `PEP-DEX-macOS-Intel`.
 3. Unzip it and install.
 
 The builds are not code-signed yet:
@@ -37,12 +43,9 @@ The builds are not code-signed yet:
 - **macOS:** on first start, open *System Settings → Privacy & Security* and click **Open Anyway**.
 - **Windows:** in the blue SmartScreen box click **More info → Run anyway**.
 
-Every build comes with a `SHA256SUMS` file and a GitHub build-provenance attestation.
-
 ## How a swap works
 
-1. **Find an offer.** Choose what you give and what you want; PEP-DEX shows the
-   best offers from the marketplace. Take one, or post your own.
+1. **Find an offer** in the marketplace and take it, or post your own.
 2. **Both sides lock their coins** in a time-locked contract on their own chain.
    Only the agreed partner can claim it.
 3. **The swap completes.** Claiming one side reveals the secret that unlocks
@@ -60,8 +63,9 @@ confirmations (Pepecoin and Dogecoin: 20 confirmations, about 20 minutes).
 - **Your 12 words are the master key.** Write them on paper and never share
   them. With them you can restore your PEP-DEX wallet on another computer.
 - **No node needed.** PEP-DEX connects to public community Electrum servers;
-  every server is checked against the coin's genesis block first. You can add
-  your own servers or node in the coin settings.
+  every server is checked against the coin's genesis block first. You can enter
+  your own servers in the coin settings (and your own node for Bitcoin and
+  Litecoin).
 - **No fees from PEP-DEX.** You only pay the normal network fees of the two
   blockchains, shown before every swap.
 - **Public offers** travel over Nostr relays as signed messages; private offers
@@ -93,9 +97,9 @@ confirmations (Pepecoin and Dogecoin: 20 confirmations, about 20 minutes).
 
 ## For developers
 
-Build instructions, tests and the regtest test setup with real Pepecoin and
-Litecoin nodes are in [docs/BUILDING.md](docs/BUILDING.md). Project plan and
-status: [docs/PEP-PLAN.md](docs/PEP-PLAN.md) and
+Everything that makes this app PEP-DEX instead of Satchel is in
+[brands/pepdex/](brands/pepdex/). How to build, test and take over new Satchel
+versions: [docs/BUILDING.md](docs/BUILDING.md). Open points before a release:
 [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md).
 
 ## Community

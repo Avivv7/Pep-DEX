@@ -1,0 +1,20 @@
+{
+  "app.name": "PEP-⁠DEX",
+  "nav.corkboard": "Mercado",
+  "makeOffer.intro": "Publica unha oferta asinada no Mercado. Non se bloquea nada — é só un anuncio; retírao cando queiras, e un intercambio só comeza cando alguén o toma e ambas as partes financian.",
+  "makeOffer.note": "Oferta de tamaño fixo — non se bloquea nada ata que alguén a tome. As cantidades son en cadea; pagas as comisións de rede á parte e o Mercado non cobra nada. O bloqueo temporal é a xanela de reembolso automático se un intercambio se atasca.",
+  "settings.boards": "Mercados",
+  "coins.connElectrumRemote": "Servidores da comunidade",
+  "wallets.hotSeedNudge": "Garda aquí só o que queiras intercambiar. Para aforros, usa a túa propia carteira.",
+  "corkboard.noBoardTitle": "Non hai ningún Mercado conectado",
+  "corkboard.noBoardBody": "Un Mercado é un taboleiro de anuncios compartido onde os makers fixan ofertas. Nunca empareolla operacións nin garda moedas — apunta {app} a un no que confíes para navegar e publicar.",
+  "corkboard.board": "Mercado",
+  "swaps.hint": "O teu rexistro completo — intercambios en curso arriba, operacións rematadas embaixo. Tamén podes actuar sobre intercambios activos desde o Mercado.",
+  "swaps.none": "Aínda non hai intercambios — toma unha oferta no Mercado.",
+  "exit.offersBodyOne": "1 oferta túa segue no Mercado. As ofertas non bloquean nada, pero deixala activa significa que as contrapartes aínda poden tomala mentres {app} está pechado — o motor xestionará a toma.",
+  "exit.offersBodyMany": "{count} ofertas túas seguen no Mercado. As ofertas non bloquean nada, pero deixalas activas significa que as contrapartes aínda poden tomalas mentres {app} está pechado — o motor xestionará as tomas.",
+  "fx.cashrate": "O meu tipo ({sym})",
+  "fx.cashrateNoContext": "Atenuado aquí — a taxa vincúlase ao par que estás mirando. Abre o Mercado ou un formulario de oferta para fixar a taxa da súa moeda de cotización.",
+  "fx.refTip": "Ao teu propio tipo — a túa referencia, non un prezo de mercado. Ambas as patas dunha oferta valen o mesmo ao seu propio prezo. Fixa as taxas desde o chip da cabeceira.",
+  "wallets.intro": "As túas moedas para intercambiar. Só ti tes as claves: {app} nunca garda as túas moedas."
+}

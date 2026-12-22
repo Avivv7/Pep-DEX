@@ -191,7 +191,7 @@ fn resolve_offer_protocol(
             if p == crate::adaptor_swap::PROTOCOL_V2 {
                 ensure!(
                     adaptor_offer_allowed(give, get, network),
-                    "{give}<->{get} cannot run v2 adaptor swaps on {network:?} (needs Taproot, non-mainnet)"
+                    "{give}<->{get} cannot run v2 adaptor swaps on {network:?} (needs Taproot on both chains)"
                 );
             }
             Ok(p.to_string())
@@ -243,7 +243,7 @@ fn ensure_pair_supported(chain_a: &ChainRef, chain_b: &ChainRef) -> Result<()> {
             chain_b.coin_id
         ),
         None => bail!(
-            "no supported swap protocol for {}<->{} (HTLC needs CLTV + segwit v0 on both)",
+            "no supported swap protocol for {}<->{} (HTLC needs CLTV on both, adaptor needs Taproot on both)",
             chain_a.coin_id,
             chain_b.coin_id
         ),
@@ -453,27 +453,63 @@ fn validate_profile(
     if chain_a.network == Network::Regtest {
         return Ok(());
     }
-    let now = local_now();
+    check_timelock_profile(
+        local_now(),
+        t1,
+        t2,
+        locktime_skew(&chain_a.coin_id, chain_a.network),
+        locktime_skew(&chain_b.coin_id, chain_b.network),
+    )?;
+    ensure_confs_in_bounds(chain_a, n_a, "N_A")?;
+    ensure_confs_in_bounds(chain_b, n_b, "N_B")?;
+    Ok(())
+}
+
+/// The timelock part of [`validate_profile`], against an explicit clock and
+/// explicit per-chain lock-time skews.
+fn check_timelock_profile(now: u64, t1: u32, t2: u32, skew_a: u64, skew_b: u64) -> Result<()> {
     // Guard the ordering BEFORE the `t1 - t2` subtraction below: without it a
     // caller with t2 >= t1 (e.g. a misconfigured offer builder) underflows the
     // u32 in release builds and wraps to a huge value that passes the ≥ 4h check,
     // silently accepting an inverted (unsafe) timelock ordering.
     ensure!(t2 < t1, "spec §7.1: T2 must be < T1");
+    // A chain without BIP113 lets a miner confirm a time-locked refund up to
+    // `locktime_skew_secs` before its locktime, so each timelock is
+    // effectively that much earlier. This is the accept-side boundary: it
+    // must demand the same widened profile `validate_offer_offsets_skewed`
+    // demands of the maker, or a counterparty could hand us a swap whose
+    // windows are shorter than they look.
+    let min_t2_lead = 3 * 3600 + skew_b;
     ensure!(
-        u64::from(t2) >= now + 3 * 3600,
-        "spec §7.3: T2 must be at least 3h away (got {}s)",
+        u64::from(t2) >= now + min_t2_lead,
+        "spec §7.3: T2 must be at least {}h away (got {}s)",
+        min_t2_lead / 3600,
         i64::try_from(u64::from(t2))
             .unwrap_or(0)
             .saturating_sub(now as i64)
     );
-    ensure!(t1 - t2 >= 4 * 3600, "spec §7.3: T1 − T2 must be ≥ 4h");
+    let min_gap = min_timelock_gap(skew_a, skew_b);
+    ensure!(
+        u64::from(t1 - t2) >= min_gap,
+        "spec §7.3: T1 − T2 must be ≥ {}h",
+        min_gap / 3600
+    );
     ensure!(
         u64::from(t1) <= now + 48 * 3600,
         "spec §7.3: T1 must be ≤ 48h away"
     );
-    ensure_confs_in_bounds(chain_a, n_a, "N_A")?;
-    ensure_confs_in_bounds(chain_b, n_b, "N_B")?;
     Ok(())
+}
+
+/// Minimum `T1 − T2` (spec §7.3: 4h), grown by chain A's lock-time skew.
+/// The secret can be revealed as late as about T2 (an honest participant
+/// refunds chain B only once its median time passes T2), while the
+/// initiator's chain-A refund can confirm from `T1 − skew_a`: the
+/// participant's window to claim chain A is `T1 − skew_a − T2`, whatever
+/// chain B's skew is. (`_skew_b` moves the funding and reveal deadlines
+/// instead — see [`action_margins_for`].)
+fn min_timelock_gap(skew_a: u64, _skew_b: u64) -> u64 {
+    4 * 3600 + skew_a
 }
 
 /// Spec §7.4 action-deadline margins — the lead-time before a timelock by
@@ -497,7 +533,7 @@ pub(crate) fn action_margins(network: Network) -> (u64, u64, u64) {
     }
 }
 
-/// pep-dex: [`action_margins`] for a deadline against a timelock on `chain`,
+/// [`action_margins`] for a deadline against a timelock on `chain`,
 /// widened by the chain's `locktime_skew_secs` (Pepecoin/Dogecoin: 2 h — no
 /// BIP113, so a miner can confirm a time-locked refund up to 2 h before its
 /// locktime by stamping the block in the future). Regtest stays exempt.
@@ -507,9 +543,18 @@ pub(crate) fn action_margins_for(chain: &ChainRef) -> (u64, u64, u64) {
         return (fund, reveal, redeem_a);
     }
     let skew = chain_params(chain)
-        .map(|p| p.locktime_skew_secs)
+        .map(|p| crate::registry::swap_policy(p).locktime_skew_secs)
         .unwrap_or(0);
     (fund + skew, reveal + skew, redeem_a + skew)
+}
+
+/// How far ahead of its lock-time a refund on `chain` can confirm (0 on
+/// BIP113 chains; regtest stays exempt like [`action_margins_for`]).
+pub(crate) fn refund_skew(chain: &ChainRef) -> u64 {
+    if chain.network == Network::Regtest {
+        return 0;
+    }
+    locktime_skew(&chain.coin_id, chain.network)
 }
 
 /// The conservative "now" for a §7.4 action-deadline gate against a timelock
@@ -584,8 +629,8 @@ fn validate_offer_offsets(network: Network, t1_secs: u32, t2_secs: u32) -> Resul
     validate_offer_offsets_skewed(network, t1_secs, t2_secs, 0, 0)
 }
 
-/// pep-dex: [`validate_offer_offsets`] with each chain's lock-time skew
-/// (`ChainParams::locktime_skew_secs`; Pepecoin/Dogecoin 2 h). Bob's fund
+/// [`validate_offer_offsets`] with each chain's lock-time skew
+/// (`SwapPolicy::locktime_skew_secs`; Pepecoin/Dogecoin 2 h). Bob's fund
 /// deadline moves earlier by chain B's skew, and the T1 − T2 gap grows by how
 /// much more chain A is skewed than chain B, so the participant keeps the
 /// same redeem window as on BIP113 chains.
@@ -608,7 +653,7 @@ fn validate_offer_offsets_skewed(
         fund_margin / 3600,
         t2_secs / 3600
     );
-    let min_gap = 4 * 3600 + skew_a.saturating_sub(skew_b);
+    let min_gap = min_timelock_gap(skew_a, skew_b);
     ensure!(
         u64::from(t1_secs - t2_secs) >= min_gap,
         "spec §7.3: T1 − T2 must be ≥ {}h (got {}h)",
@@ -618,13 +663,13 @@ fn validate_offer_offsets_skewed(
     Ok(())
 }
 
-/// The lock-time skew of a coin on a network (0 if unknown) — pep-dex.
+/// The lock-time skew of a coin on a network (0 if unknown).
 fn locktime_skew(coin_id: &str, network: Network) -> u64 {
     chain_params(&ChainRef {
         coin_id: coin_id.to_string(),
         network,
     })
-    .map(|p| p.locktime_skew_secs)
+    .map(|p| crate::registry::swap_policy(p).locktime_skew_secs)
     .unwrap_or(0)
 }
 
@@ -741,10 +786,17 @@ pub(crate) fn htlc_vout_in(tx: &bitcoin::Transaction, spk: &ScriptBuf, amount: u
 /// fast chains (<5-min blocks, e.g. BTCX's 2-min spacing) → 10; slower chains
 /// (≥5-min blocks, e.g. Bitcoin's 10-min) → 6, the classic Bitcoin finality rule.
 pub fn default_confirmations(chain: &ChainParams) -> u32 {
-    // pep-dex: a per-chain default from coins.toml wins (Pepecoin/Dogecoin:
+    // A per-chain default from the coin pack wins (Pepecoin/Dogecoin:
     // 1-minute blocks on small/merged-mined chains need far more than 10).
-    if chain.network != Network::Regtest && chain.default_confirmations > 0 {
-        return chain.default_confirmations;
+    default_confirmations_with(chain, crate::registry::swap_policy(chain))
+}
+
+/// [`default_confirmations`] with the chain's swap policy given explicitly.
+fn default_confirmations_with(chain: &ChainParams, policy: crate::registry::SwapPolicy) -> u32 {
+    if chain.network != Network::Regtest {
+        if let Some(n) = policy.default_confirmations {
+            return n;
+        }
     }
     match (chain.network, chain.target_spacing_secs < 300) {
         (Network::Regtest, _) => 1,
@@ -1194,16 +1246,15 @@ impl Engine {
             .collect::<Result<_>>()?;
         let wallet = match self.store.seed() {
             Ok(seed) => {
-                // The nodeless wallet is the BIP-86 branch of the same
-                // mnemonic (docs/design/NODELESS_WALLET.md D1) — the descriptor
-                // kind is now explicit at open (wallet-btcx).
-                // pep-dex: chains without Taproot/SegWit (Pepecoin, Dogecoin)
-                // get a BIP-44 P2PKH wallet; every upstream coin (all
-                // Taproot-capable) keeps BIP-86 unchanged.
-                let kind = wallet_kind_for(coin_id)?;
-                let handle = self
-                    .wallet_manager
-                    .open(coin_id, params, seed.wallet(), kind)?;
+                // The nodeless wallet is a branch of the same mnemonic
+                // (docs/design/NODELESS_WALLET.md D1): BIP-86 on every
+                // Taproot chain, the best the chain supports otherwise.
+                let handle = self.wallet_manager.open(
+                    coin_id,
+                    params,
+                    seed.wallet(),
+                    wallet_kind_for(coin_id)?,
+                )?;
                 let worker = self
                     .wallet_manager
                     .ensure_worker(coin_id, params, home, &handle)?;
@@ -1376,10 +1427,8 @@ impl Engine {
 
     fn funding_fee(&self, backend: &MultiBackend, amount: u64) -> Result<SendFee> {
         let market = backend.fee_rate_for_kvb(backend.funding_conf_target(), false)?;
-        // pep-dex: per-chain ceiling (never below 10x the chain's minimum).
-        let ceiling = backend
-            .params()
-            .fee_ceiling_sat_kvb(self.fee_bump.max_feerate_sat_vb);
+        // Per-chain ceiling (never below 10x the chain's minimum).
+        let ceiling = self.fee_bump.chain_ceiling_sat_kvb(backend.params());
         let rate = market.min(ceiling);
         ensure!(
             rate >= backend.params().min_feerate_sat_kvb,
@@ -1398,7 +1447,7 @@ impl Engine {
         Self::check_funding_economics_on(amount, market_kvb, 330, REDEEM_TX_VSIZE)
     }
 
-    /// pep-dex: [`Self::check_funding_economics`] with the leg's own dust base
+    /// [`Self::check_funding_economics`] with the leg's own dust base
     /// (`max(330, chain dust floor)`) and redeem size (P2WSH or P2SH).
     fn check_funding_economics_on(
         amount: u64,
@@ -1428,8 +1477,8 @@ impl Engine {
         let params = backend.params();
         let rate = backend
             .fee_rate_for_kvb(backend.funding_conf_target(), false)?
-            .min(params.fee_ceiling_sat_kvb(self.fee_bump.max_feerate_sat_vb));
-        // pep-dex: the leg's own dust base and redeem size.
+            .min(self.fee_bump.chain_ceiling_sat_kvb(params));
+        // The leg's own dust base and redeem size.
         let redeem_vsize = match crate::registry::htlc_wrap_for(&chain.coin_id)? {
             crate::htlc::HtlcWrap::P2wsh => REDEEM_TX_VSIZE,
             crate::htlc::HtlcWrap::P2sh => crate::swap::REDEEM_TX_VSIZE_P2SH,
@@ -1681,11 +1730,11 @@ impl Engine {
         // The clamp is written panic-safe: `u64::clamp` panics if `min > max`,
         // and a low `max_feerate_sat_vb` (< FUNDING_FEERATE_FALLBACK) would
         // otherwise crash here, so the floor drops with the ceiling.
-        // pep-dex: per-chain ceiling and floor — Pepecoin/Dogecoin funding pays
+        // Per-chain ceiling and floor — Pepecoin/Dogecoin funding pays
         // >= 1000 sat/vB, so the Bitcoin-scaled 500 cap would under-reserve.
         let (max_feerate, min_feerate) = match chain_params(chain) {
             Ok(p) => (
-                p.fee_ceiling_sat_kvb(self.fee_bump.max_feerate_sat_vb) / 1000,
+                self.fee_bump.chain_ceiling_sat_kvb(p) / 1000,
                 p.min_feerate_sat_kvb.div_ceil(1000),
             ),
             Err(_) => (self.fee_bump.max_feerate_sat_vb, 0),
@@ -1828,6 +1877,8 @@ impl Engine {
             // No board context here; the board-driven `take` handler stamps the
             // originating offer_id into the init body before relaying (C11).
             offer_id: None,
+            fp_a: Some(registry::fingerprint(&chain_a.coin_id, chain_a.network)?),
+            fp_b: Some(registry::fingerprint(&chain_b.coin_id, chain_b.network)?),
         };
 
         let record = SwapRecord {
@@ -1907,6 +1958,20 @@ impl Engine {
         );
         chain_params(&body.chain_a).map_err(permanent_err)?;
         chain_params(&body.chain_b).map_err(permanent_err)?;
+        // Both sides must hold the same definition of each coin (genesis,
+        // capabilities, lock-time skew) — or the swap is refused here.
+        registry::check_fingerprint(
+            &body.chain_a.coin_id,
+            body.chain_a.network,
+            body.fp_a.as_deref(),
+        )
+        .map_err(permanent_err)?;
+        registry::check_fingerprint(
+            &body.chain_b.coin_id,
+            body.chain_b.network,
+            body.fp_b.as_deref(),
+        )
+        .map_err(permanent_err)?;
         ensure_permanent!(
             body.chain_a.network == body.chain_b.network,
             "both legs must be on the same network tier"
@@ -2087,6 +2152,8 @@ impl Engine {
             n_a,
             n_b,
             offer_id: None,
+            fp_a: Some(registry::fingerprint(&chain_a.coin_id, chain_a.network)?),
+            fp_b: Some(registry::fingerprint(&chain_b.coin_id, chain_b.network)?),
         };
         let id = crate::keys::swap_id_v2(&adaptor_point);
         // v2 inherits v1 §7.3: enforce the full timelock profile (δ = T1−T2 ≥ 4h
@@ -2197,6 +2264,19 @@ impl Engine {
             "chains must differ"
         );
         ensure_adaptor_supported(&body.chain_a, &body.chain_b).map_err(permanent_err)?;
+        // Both sides must hold the same definition of each coin.
+        registry::check_fingerprint(
+            &body.chain_a.coin_id,
+            body.chain_a.network,
+            body.fp_a.as_deref(),
+        )
+        .map_err(permanent_err)?;
+        registry::check_fingerprint(
+            &body.chain_b.coin_id,
+            body.chain_b.network,
+            body.fp_b.as_deref(),
+        )
+        .map_err(permanent_err)?;
         ensure_permanent!(body.t2 < body.t1, "spec v2 §6: T2 must be < T1");
         ensure_permanent!(
             body.amount_a > 0 && body.amount_b > 0,
@@ -9031,7 +9111,7 @@ impl Engine {
         let Some(index) = tx.input.iter().position(|i| i.previous_output == op) else {
             return Ok(None);
         };
-        let witness = spend_items(&tx.input[index]).unwrap_or_default();
+        let witness = crate::htlc::spend_items_lossy(&tx.input[index]);
         let Some(secret) = extract_preimage(&witness, &p.hash_h) else {
             return Ok(None);
         };
@@ -9735,7 +9815,9 @@ impl Engine {
         // guard: the final band escalates cadence too.
         let remaining = if is_redeem {
             let deadline = match rec.role {
-                Role::Initiator => u64::from(rec.t2),
+                // Our chain-B claim races the participant's refund, which
+                // on a chain without BIP113 can confirm `skew` before T2.
+                Role::Initiator => u64::from(rec.t2).saturating_sub(refund_skew(chain)),
                 _ => u64::from(rec.t1).saturating_sub(action_margins_for(chain).2),
             };
             let now = deadline_clock(chain.network, local_now(), backend.tip_median_time()?);
@@ -9809,7 +9891,7 @@ impl Engine {
         // Core-accurate dust for the real sweep output type (P2WPKH → 294), not
         // the conservative 546 — else a small-value claim bump is refused when
         // the network would still relay it.
-        // pep-dex: raised to the chain's dust floor (Pepecoin/Dogecoin 0.01).
+        // Raised to the chain's dust floor (Pepecoin/Dogecoin 0.01).
         let dustless = amount
             > new_fee
                 + crate::swap::dust_threshold(
@@ -10086,9 +10168,7 @@ impl Engine {
             old_feerate_kvb,
             market_kvb,
             incr_kvb,
-            backend
-                .params()
-                .fee_ceiling_sat_kvb(self.fee_bump.max_feerate_sat_vb),
+            self.fee_bump.chain_ceiling_sat_kvb(backend.params()),
             self.fee_bump.funding.reservation_mult,
         ) else {
             return Ok(None);
@@ -10189,11 +10269,8 @@ impl Engine {
         let destination = backend
             .params()
             .parse_address(&backend.wallet_new_address()?)?;
-        // pep-dex: per-chain ceiling instead of the Bitcoin-scaled operator one.
-        let ceiling_vb = backend
-            .params()
-            .fee_ceiling_sat_kvb(self.fee_bump.max_feerate_sat_vb)
-            / 1000;
+        // Per-chain ceiling instead of the Bitcoin-scaled operator one.
+        let ceiling_vb = self.fee_bump.chain_ceiling_sat_kvb(backend.params()) / 1000;
         let fee = spend_fee_sat(
             self.fee_bump.target_feerate_capped(
                 backend.fee_rate_sat_per_vb()?,
@@ -10916,7 +10993,7 @@ impl Engine {
         protocol: Option<&str>,
     ) -> Result<String> {
         self.ensure_network_allowed(network)?;
-        // pep-dex: the maker is the initiator — chain A is what they give.
+        // The maker is the initiator — chain A is what they give.
         validate_offer_offsets_skewed(
             network,
             t1_secs,
@@ -10926,7 +11003,7 @@ impl Engine {
         )?;
         // Reject a swap that could fund but then strand, unspendable above dust
         // once fees are paid near its deadline — BEFORE it ever reaches a board.
-        // pep-dex: each leg against its own chain's minimum.
+        // Each leg against its own chain's minimum.
         crate::swap::ensure_leg_values_viable_on(
             (
                 chain_params(&ChainRef {
@@ -10958,6 +11035,8 @@ impl Engine {
         // swap the core wallet can't cover, and don't advertise more than the
         // wallet can cover across all our live offers in this coin combined.
         self.ensure_can_fund_new_offer(network, &give.0, give.1)?;
+        let give_fp = Some(registry::fingerprint(&give.0, network)?);
+        let get_fp = Some(registry::fingerprint(&get.0, network)?);
         let body = crate::board::OfferBody {
             wire: crate::wire_epoch(&proto),
             protocol: proto,
@@ -10970,6 +11049,8 @@ impl Engine {
             t2_secs,
             ttl_secs,
             created: local_now(),
+            give_fp,
+            get_fp,
         };
         // Offer ids are random nonces — swaps don't exist yet.
         use bitcoin::secp256k1::rand::RngCore;
@@ -11239,7 +11320,9 @@ impl Engine {
             network,
         };
         ensure_pair_supported(&chain_a, &chain_b)?;
-        // pep-dex: each leg against its own chain's minimum (Pepecoin/Dogecoin
+        // The maker must define both coins exactly as we do.
+        body.ensure_coins_match(network)?;
+        // Each leg against its own chain's minimum (Pepecoin/Dogecoin
         // dust 0.01 coin), on top of the chain-agnostic gate.
         crate::swap::ensure_leg_values_viable_on(
             (chain_params(&chain_a)?, body.give_amount),
@@ -11314,7 +11397,7 @@ impl Engine {
     ) -> Result<String> {
         self.ensure_network_allowed(network)?;
         ensure!(give.0 != get.0, "give and get must be different coins");
-        // pep-dex: the maker is the initiator — chain A is what they give.
+        // The maker is the initiator — chain A is what they give.
         validate_offer_offsets_skewed(
             network,
             t1_secs,
@@ -11338,6 +11421,8 @@ impl Engine {
         // (after the chain-up gate) and again at `fund`.
         let proto = resolve_offer_protocol(&give.0, &get.0, network, protocol)?;
 
+        let give_fp = Some(registry::fingerprint(&give.0, network)?);
+        let get_fp = Some(registry::fingerprint(&get.0, network)?);
         let body = crate::board::OfferBody {
             wire: crate::wire_epoch(&proto),
             protocol: proto,
@@ -11350,6 +11435,8 @@ impl Engine {
             t2_secs,
             ttl_secs,
             created: local_now(),
+            give_fp,
+            get_fp,
         };
         // Offer ids are random nonces — no swap exists yet (same as the board).
         use bitcoin::secp256k1::rand::RngCore;
@@ -11414,7 +11501,9 @@ impl Engine {
             network,
         };
         ensure_pair_supported(&chain_a, &chain_b)?;
-        // pep-dex: each leg against its own chain's minimum (Pepecoin/Dogecoin
+        // The maker must define both coins exactly as we do.
+        body.ensure_coins_match(network)?;
+        // Each leg against its own chain's minimum (Pepecoin/Dogecoin
         // dust 0.01 coin), on top of the chain-agnostic gate.
         crate::swap::ensure_leg_values_viable_on(
             (chain_params(&chain_a)?, body.give_amount),
@@ -12536,15 +12625,14 @@ impl Engine {
             coin_id: coin_id.to_string(),
             network,
         };
-        // pep-dex: the fallback never undercuts the coin's own minimum
+        // The fallback never undercuts the coin's own minimum
         // (Pepecoin/Dogecoin: 1000 sat/vB = 0.01 coin/kB).
-        let floor = chain_params(&chain)
+        let coin_min = chain_params(&chain)
             .map(|p| p.min_feerate_sat_kvb.div_ceil(1000))
-            .unwrap_or(0)
-            .max(FALLBACK_SAT_PER_VB);
+            .unwrap_or(0);
         match self.backend(&chain).and_then(|b| b.fee_rate_sat_per_vb()) {
-            Ok(rate) => (rate.max(floor), false),
-            Err(_) => (floor, true),
+            Ok(rate) => (rate.max(coin_min), false),
+            Err(_) => (FALLBACK_SAT_PER_VB.max(coin_min), true),
         }
     }
 
@@ -12586,7 +12674,7 @@ impl Engine {
         let (get_rate, get_fallback) = self.fee_rate_or_fallback(network, get_coin);
 
         let leg = |name: &str, vbytes: u64, rate: u64| serde_json::json!({ "name": name, "vbytes": vbytes, "fee_sat": spend_fee_sat(rate, vbytes) });
-        // pep-dex: sizes follow each coin's HTLC wrap (P2SH spends are larger).
+        // Sizes follow each coin's HTLC wrap (P2SH spends are larger).
         let p2sh = |coin: &str| {
             matches!(
                 crate::registry::htlc_wrap_for(coin),
@@ -12807,29 +12895,33 @@ fn settlement_spend_is_ours(
     if !is_redeem {
         return false;
     }
-    let witness: Vec<Vec<u8>> = spend_items(input).unwrap_or_default();
+    let witness: Vec<Vec<u8>> = crate::htlc::spend_items_lossy(input);
     extract_preimage(&witness, hash_h).is_some()
 }
 
-/// The nodeless wallet's descriptor family for a coin (pep-dex): BIP-86 for
-/// Taproot coins (upstream behaviour for BTC/LTC/BTCX), BIP-84 for SegWit
-/// without Taproot, BIP-44 P2PKH for chains with neither (Pepecoin, Dogecoin).
+/// The nodeless wallet's descriptor family for a coin, from its
+/// capabilities: BIP-86 for Taproot chains (BTCX, BTC, LTC — unchanged),
+/// BIP-84 for SegWit without Taproot, BIP-44 P2PKH for chains with neither.
 fn wallet_kind_for(coin_id: &str) -> Result<crate::keys::DescriptorKind> {
-    use crate::keys::DescriptorKind;
     let caps = registry::get(coin_id)
         .with_context(|| format!("unknown coin {coin_id:?}"))?
         .capabilities;
-    Ok(if caps.taproot {
+    Ok(wallet_kind(caps))
+}
+
+fn wallet_kind(caps: registry::Capabilities) -> crate::keys::DescriptorKind {
+    use crate::keys::DescriptorKind;
+    if caps.taproot {
         DescriptorKind::Bip86
     } else if caps.segwit_v0 {
         DescriptorKind::Bip84
     } else {
         DescriptorKind::Bip44
-    })
+    }
 }
 
 /// Does this input reveal `script` as its last spend item — the witness
-/// script of a P2WSH spend or the redeem script of a P2SH spend (pep-dex)?
+/// script of a P2WSH spend or the redeem script of a P2SH spend?
 fn spends_script(input: &bitcoin::TxIn, script: &bitcoin::Script) -> bool {
     spend_items(input)
         .and_then(|items| items.last().map(|w| w.as_slice() == script.as_bytes()))
@@ -14392,6 +14484,8 @@ mod tests {
                 t2_secs: 1800,
                 ttl_secs: Some(3600),
                 created: 1_700_000_000,
+                give_fp: None,
+                get_fp: None,
             })
             .unwrap();
             let env = engine.signed_envelope("offer", id, body).unwrap();
@@ -14453,6 +14547,8 @@ mod tests {
                 t2_secs: 1800,
                 ttl_secs: Some(3600),
                 created,
+                give_fp: None,
+                get_fp: None,
             })
             .unwrap();
             let env = engine.signed_envelope("offer", id, body).unwrap();
@@ -14818,7 +14914,7 @@ mod tests {
         let err = engine
             .offer(
                 Network::Regtest,
-                ("doge".into(), 100),
+                ("nope".into(), 100),
                 ("btc".into(), 100),
                 1_700_000_002,
                 1_700_000_001,
@@ -14827,7 +14923,7 @@ mod tests {
             )
             .unwrap_err()
             .to_string();
-        assert!(err.contains("doge"), "{err}");
+        assert!(err.contains("nope"), "{err}");
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -14929,7 +15025,7 @@ mod tests {
             .estimate_swap_fees(Network::Regtest, "btc", "btc")
             .is_err());
         assert!(engine
-            .estimate_swap_fees(Network::Regtest, "doge", "btc")
+            .estimate_swap_fees(Network::Regtest, "nope", "btc")
             .is_err());
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -14984,6 +15080,8 @@ mod tests {
             t2_secs: 1,
             ttl_secs: None,
             created: 0,
+            give_fp: None,
+            get_fp: None,
         };
         let env = Envelope {
             v: 1,
@@ -15389,7 +15487,7 @@ mod tests {
         assert!(engine
             .make_private_offer(
                 Network::Regtest,
-                ("doge".into(), 1),
+                ("nope".into(), 1),
                 ("btc".into(), 1),
                 2,
                 1,
@@ -16417,8 +16515,29 @@ mod tests {
         assert!(format!("{err:#}").contains("funding queued"));
     }
 
-    /// pep-dex: chains without BIP113 (lock-time skew 2 h) push Bob's fund
+    /// Chains without BIP113 (lock-time skew 2 h) push Bob's fund
     /// deadline and the T1 − T2 gap; a per-chain confirmation default wins.
+    #[test]
+    fn wallet_kind_follows_capabilities() {
+        use crate::keys::DescriptorKind;
+        let caps = |segwit_v0, taproot| registry::Capabilities {
+            cltv: true,
+            segwit_v0,
+            taproot,
+        };
+        assert_eq!(wallet_kind(caps(true, true)), DescriptorKind::Bip86);
+        assert_eq!(wallet_kind(caps(true, false)), DescriptorKind::Bip84);
+        assert_eq!(wallet_kind(caps(false, false)), DescriptorKind::Bip44);
+        // The Taproot coins keep the BIP-86 wallet they always had; the
+        // Dogecoin family gets BIP-44.
+        for id in ["btcx", "btc", "ltc"] {
+            assert_eq!(wallet_kind_for(id).unwrap(), DescriptorKind::Bip86);
+        }
+        for id in ["doge", "pep"] {
+            assert_eq!(wallet_kind_for(id).unwrap(), DescriptorKind::Bip44);
+        }
+    }
+
     #[test]
     fn locktime_skew_widens_offer_rules_and_conf_default_overrides() {
         let h = 3600u32;
@@ -16440,25 +16559,45 @@ mod tests {
         // Regtest stays exempt.
         assert!(validate_offer_offsets_skewed(Network::Regtest, 2, 1, s, s).is_ok());
 
-        let pep = ChainParams {
+        // The accept side enforces the same widened profile (absolute times).
+        let now = 1_800_000_000u64;
+        let at = |hours: u32| (now as u32) + hours * h;
+        assert!(check_timelock_profile(now, at(7), at(3), 0, 0).is_ok());
+        // Skewed chain B: T2 must be ≥ 3 h + 2 h away.
+        assert!(check_timelock_profile(now, at(9), at(4), 0, s).is_err());
+        assert!(check_timelock_profile(now, at(9), at(5), 0, s).is_ok());
+        // Skewed chain A only: T1 − T2 must be ≥ 4 h + 2 h.
+        assert!(check_timelock_profile(now, at(11), at(6), s, 0).is_err());
+        assert!(check_timelock_profile(now, at(12), at(6), s, 0).is_ok());
+        // Both skewed: BOTH rules stay widened — chain B's skew buys the
+        // participant nothing back on chain A.
+        assert!(check_timelock_profile(now, at(9), at(5), s, s).is_err());
+        assert!(check_timelock_profile(now, at(11), at(5), s, s).is_ok());
+        assert_eq!(min_timelock_gap(s, s), min_timelock_gap(s, 0));
+        assert!(validate_offer_offsets_skewed(Network::Mainnet, 9 * h, 5 * h, s, s).is_err());
+        assert!(validate_offer_offsets_skewed(Network::Mainnet, 11 * h, 5 * h, s, s).is_ok());
+        // Inverted order and the 48 h cap are unaffected.
+        assert!(check_timelock_profile(now, at(5), at(6), 0, 0).is_err());
+        assert!(check_timelock_profile(now, at(49), at(6), 0, 0).is_err());
+
+        let fast = ChainParams {
             target_spacing_secs: 60,
-            default_confirmations: 60,
+            ..crate::params::BTC_MAINNET
+        };
+        let policy = crate::registry::SwapPolicy {
             locktime_skew_secs: 7200,
-            ..crate::params::BTC_MAINNET
+            default_confirmations: Some(60),
         };
-        assert_eq!(default_confirmations(&pep), 60);
-        assert_eq!(confirmation_bounds(&pep), (2, 60));
+        assert_eq!(default_confirmations_with(&fast, policy), 60);
         // Without an override, the generic spacing rule (10 for fast chains).
-        let generic = ChainParams {
-            target_spacing_secs: 60,
-            ..crate::params::BTC_MAINNET
-        };
-        assert_eq!(default_confirmations(&generic), 10);
+        let generic = crate::registry::SwapPolicy::default();
+        assert_eq!(default_confirmations_with(&fast, generic), 10);
+        assert_eq!(default_confirmations(&fast), 10);
         // Regtest ignores the override.
-        let pep_rt = ChainParams {
+        let fast_rt = ChainParams {
             network: Network::Regtest,
-            ..pep
+            ..fast
         };
-        assert_eq!(default_confirmations(&pep_rt), 1);
+        assert_eq!(default_confirmations_with(&fast_rt, policy), 1);
     }
 }

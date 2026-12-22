@@ -23,7 +23,7 @@ export default function FeePreview({
   const t = useT();
   const [fees, setFees] = useState<SwapFees | null>(null);
   const [failed, setFailed] = useState(false);
-  // pep-dex: one plain total first; the per-leg breakdown is one click away.
+  // One total first; the per-leg breakdown is a click away.
   const [details, setDetails] = useState(false);
 
   useEffect(() => {
@@ -98,8 +98,8 @@ export default function FeePreview({
   );
 }
 
-/** What a side costs when the swap goes through (the refund leg is only paid
- *  if it stalls, so it is left out of the total). */
+/** What a side costs when the swap goes through. The refund leg is only paid
+ *  if the swap stalls, so it is not part of the total. */
 const paidSat = (side: FeeSide) =>
   side.legs.filter((l) => l.name !== "refund").reduce((sum, l) => sum + l.fee_sat, 0);
 

@@ -1,20 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Chip, Tooltip, Typography } from "@mui/material";
 import { useApp } from "../AppContext";
+import { usePrefs } from "../prefs";
 import { useConfirm } from "../ui/ConfirmProvider";
 import { useT } from "../i18n";
 import { errMsg, getCoinIcon, listCoinConfig, listCoinTemplates, removeCoin, rpc } from "../api/tauri";
 import CoinGlyph from "../components/CoinGlyph";
+import UnofficialChip from "../components/UnofficialChip";
 import NetworkStamp from "../components/NetworkStamp";
 import CoinSetup from "../dialogs/CoinSetup";
 import { commas, isMainnet } from "../format";
 import { C } from "../theme";
+import { showsCoin } from "../brand";
 import type { CoinConn, CoinInfo, NetConnDefaults, Pair } from "../api/types";
 
 export default function CoinsScreen() {
   const { network, coins: liveCoins, refreshCoins, setConn, setSymbol, log } = useApp();
   const confirm = useConfirm();
   const t = useT();
+  // Expert option: flipping it re-runs the loads below with the new filter.
+  const allCoins = usePrefs().prefs.all_coins;
 
   const [coins, setCoins] = useState<CoinInfo[] | null>(liveCoins.length ? liveCoins : null);
   const [savedConns, setSavedConns] = useState<Record<string, CoinConn>>({});
@@ -47,14 +52,16 @@ export default function CoinsScreen() {
       return;
     }
     info.coins.forEach((c) => setSymbol(c.id, c.symbol));
-    setCoins(info.coins);
+    setCoins(info.coins.filter((c) => showsCoin(c.id)));
 
     try {
-      setPairs((await rpc<{ pairs: Pair[] }>("listpairs")).pairs);
+      const all = (await rpc<{ pairs: Pair[] }>("listpairs")).pairs;
+      setPairs(all.filter((p) => showsCoin(p.coin_a) && showsCoin(p.coin_b)));
     } catch {
       /* keep prior */
     }
-  }, [setConn, setSymbol]);
+    // allCoins: `showsCoin` reads it, so a flip must rebuild (and re-run) load.
+  }, [setConn, setSymbol, allCoins]);
 
   useEffect(() => {
     void load();
@@ -83,7 +90,8 @@ export default function CoinsScreen() {
     return () => {
       alive = false;
     };
-  }, []);
+    // allCoins: the backend lists every shipped coin's template when it is on.
+  }, [allCoins]);
 
   async function remove(coinId: string) {
     const ok = await confirm({
@@ -180,6 +188,24 @@ export default function CoinsScreen() {
   );
 }
 
+// A credentials-free summary of a saved connection: structured host:port + auth
+// kind when present, else the host:port parsed out of a legacy chain_data URL.
+function connSummary(saved: CoinConn): string {
+  if (saved.funding_wallet === "pact-seed") {
+    const urls = (saved.extra_backends?.length ? saved.extra_backends : saved.chain_data.split(","))
+      .map((u) => u.trim())
+      .filter(Boolean);
+    const extra = urls.length > 1 ? ` (+${urls.length - 1})` : "";
+    return `${urls[0] ?? ""}${extra}`;
+  }
+  if (saved.rpc_host && saved.rpc_port) {
+    const auth = saved.auth_method === "userpass" ? "user/pass" : "cookie";
+    return `${saved.rpc_host}:${saved.rpc_port} · ${auth}`;
+  }
+  const first = saved.chain_data.split(",")[0] ?? "";
+  const at = first.split("@");
+  return at.length > 1 ? `${first.split("://")[0]}://${at[at.length - 1]}` : first;
+}
 
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
 
@@ -263,6 +289,27 @@ function StatusPill({ c }: { c: CoinInfo }) {
   );
 }
 
+function Cap({ label, on }: { label: string; on?: boolean }) {
+  return (
+    <Box
+      component="span"
+      sx={{
+        fontSize: 10.5,
+        letterSpacing: "0.07em",
+        textTransform: "uppercase",
+        px: 1,
+        py: 0.25,
+        borderRadius: 0.75,
+        border: "1px solid",
+        borderColor: on ? "text.disabled" : "divider",
+        color: on ? "text.primary" : "text.secondary",
+        bgcolor: on ? C.raised : "transparent",
+      }}
+    >
+      {label}
+    </Box>
+  );
+}
 
 function CoinCard({
   c,
@@ -278,6 +325,7 @@ function CoinCard({
   onRemove: () => void;
 }) {
   const t = useT();
+  const caps = c.capabilities || {};
   return (
     <Card variant="outlined" sx={{ borderColor: c.configured ? "text.disabled" : "divider" }}>
       <CardContent sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
@@ -293,12 +341,17 @@ function CoinCard({
             <StatusPill c={c} />
           </Box>
         </Box>
-        {/* pep-dex: the CLTV/SegWit/Taproot chips and the raw server URL are
-            technical detail newcomers don't need — the chip's tooltip keeps them. */}
+        <Box sx={{ display: "flex", gap: 0.75, flexWrap: "wrap", alignItems: "center" }}>
+          <Cap label="CLTV" on={caps.cltv} />
+          <Cap label="SegWit" on={caps.segwit_v0} />
+          <Cap label="Taproot" on={caps.taproot} />
+          {saved && <ConnKindChip saved={saved} />}
+          {c.official === false && <UnofficialChip />}
+        </Box>
         {saved && (
-          <Box sx={{ alignSelf: "flex-start" }}>
-            <ConnKindChip saved={saved} />
-          </Box>
+          <Typography sx={{ fontSize: 12, color: "text.secondary", fontFamily: C.mono, wordBreak: "break-all" }}>
+            {connSummary(saved)}
+          </Typography>
         )}
         <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
           <Button size="small" variant="contained" onClick={onSetup}>

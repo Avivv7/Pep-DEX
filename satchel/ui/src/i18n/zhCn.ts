@@ -3,7 +3,7 @@ import type { Bundle } from "./en";
 
 export const zhCn: Bundle = {
   app: {
-    name: "PEP-DEX",
+    name: "{app}",
   },
   // In-app update notifications (sidebar version badge + dialog).
   update: {
@@ -21,11 +21,11 @@ export const zhCn: Bundle = {
   // Risk disclaimer (first-run welcome + Settings → About).
   disclaimer: {
     title: "自主托管 — 你的密钥，你的责任",
-    body: "PEP-DEX 执行非托管原子交换：只有你自己持有密钥，而在交换进行期间，商户的种子持有用于中转的热密钥。交换协议（v1 HTLC 与 v2 Taproot/MuSig2）已经过审核并在主网上线运行。本软件基于 MIT 许可证按现状提供，不附带任何担保 — 请备份好你的助记词，并自行承担使用风险。",
+    body: "{app} 执行非托管原子交换：只有你自己持有密钥，而在交换进行期间，商户的种子持有用于中转的热密钥。交换协议（v1 HTLC 与 v2 Taproot/MuSig2）已经过审核并在主网上线运行。本软件基于 MIT 许可证按现状提供，不附带任何担保 — 请备份好你的助记词，并自行承担使用风险。",
   },
   nav: {
     public: "公开",
-    corkboard: "市场",
+    corkboard: "Corkboard",
     postOffer: "发布报价",
     private: "私下",
     privateCreate: "创建凭条",
@@ -39,16 +39,9 @@ export const zhCn: Bundle = {
     coins: "币种",
   },
   makeOffer: {
-    // pep-dex: plain-language additions.
-    totalSell: "你想要的总额（{sym}）",
-    totalBuy: "你支付的总额（{sym}）",
-    unitMode: "改为输入单价",
-    totalMode: "改为输入总额",
-    advanced: "高级设置",
-    advancedHide: "隐藏高级设置",
     title: "发布报价",
     intro:
-      "向 市场 发布一条已签名的报价。什么都不会被锁定 — 它只是一则广告；随时可撤回，只有当有人接受并且双方都注资后，交换才会开始。",
+      "向 Corkboard 发布一条已签名的报价。什么都不会被锁定 — 它只是一则广告；随时可撤回，只有当有人接受并且双方都注资后，交换才会开始。",
     give: "你支付",
     want: "你收到",
     // Canonical pair + direction: pick the pair, choose Sell/Buy the base, enter
@@ -66,7 +59,7 @@ export const zhCn: Bundle = {
     balance: "余额：{amt} {sym}",
     balanceLoading: "余额：…",
     noCoins: "尚未配置币种",
-    legDown: "这两种币中有一个节点已下线 — 请在发布前启动它（或检查设置 → 币种）。",
+    legDown: "这两种币中有一种未连接 — 请在发布前到设置 → 币种中检查。",
     // Swap-protocol pin (only offered when a pair+network supports more than
     // one). v2 label reuses coins.protoPrivate ("Private (Taproot)").
     protocol: "交换类型",
@@ -94,12 +87,12 @@ export const zhCn: Bundle = {
     validForMins: "{mins} 分钟",
     validForHint:
       "报价挂出的时长。只要你在线，它会自动保持刷新；超过此时间后即过期。关闭应用会将其撤回。",
-    note: "固定数量的报价 — 在有人接受之前什么都不会被锁定。数量为链上金额；网络费用由你额外承担，市场 不收取任何费用。时间锁是交换停滞时的自动退款窗口。",
+    note: "固定数量的报价 — 在有人接受之前什么都不会被锁定。数量为链上金额；网络费用由你额外承担，Corkboard 不收取任何费用。时间锁是交换停滞时的自动退款窗口。",
     post: "发布报价",
     makeSlip: "创建凭条",
     slipTitle: "你的私下报价凭条",
     slipExplainer:
-      "把它发给你的朋友。他们将其粘贴进 PEP-DEX 即可接受。什么都不会被锁定；它将在 {ttl} 后过期。",
+      "把它发给你的朋友。他们将其粘贴进 {app} 即可接受。什么都不会被锁定；它将在 {ttl} 后过期。",
     copy: "复制",
     copied: "已复制",
     makeAnother: "再创建一个",
@@ -186,9 +179,9 @@ export const zhCn: Bundle = {
     intro:
       "商户是一个交易身份 — 拥有自己的种子和交换历史。在不同商户下交易可使各上下文之间无法关联（一次性身份）。你的主要资金存放在你自己的钱包中，而非这里。",
     // First-run welcome (empty merchant manager).
-    welcomeTitle: "欢迎使用 PEP-DEX",
+    welcomeTitle: "欢迎使用 {app}",
     welcomeIntro:
-      "PEP-DEX 以“商户”身份进行交易 — 一个拥有自己种子的交易身份。你目前还没有：新建一个，或导入已有的助记词即可开始。",
+      "{app} 以“商户”身份进行交易 — 一个拥有自己种子的交易身份。你目前还没有：新建一个，或导入已有的助记词即可开始。",
     importMerchant: "导入商户",
     none: "尚无商户。",
     switch: "切换",
@@ -222,7 +215,7 @@ export const zhCn: Bundle = {
     recoveryLabel: "助记词",
     encrypt: "加密",
     encryptDesc:
-      "口令用于在静态时保护种子。每次会话输入一次 — PEP-DEX 绝不存储它。注意：重启后，无人值守的自动退款会暂停，直到你重新输入口令。",
+      "口令用于在静态时保护种子。每次会话输入一次 — {app} 绝不存储它。注意：重启后，无人值守的自动退款会暂停，直到你重新输入口令。",
     noPassphrase: "无口令（推荐）",
     noPassphraseDesc:
       "自动退款在重启后仍可正常运行且无需输入任何内容 — 这只是一个中转热种子。代价：文件/主机的访问者会暴露此商户的中转密钥和身份。",
@@ -230,7 +223,7 @@ export const zhCn: Bundle = {
     passphrasePlaceholder: "设置一个口令",
     revealTitle: "请写下你的助记词",
     revealBody:
-      "任何拥有这些词的人都能控制此商户的热密钥。PEP-DEX 不保留任何副本 — 请离线保存。接下来你需要确认其中几个词。",
+      "任何拥有这些词的人都能控制此商户的热密钥。{app} 不保留任何副本 — 请离线保存。接下来你需要确认其中几个词。",
     ackLabel: "我已写下我的助记词。",
     // Multi-step onboarding (create/import -> secret -> confirm -> passphrase).
     chooseTitle: "设置 {label}",
@@ -311,10 +304,10 @@ export const zhCn: Bundle = {
   status: {
     notConnectedTitle: "未连接到引擎",
     disconnectedBody:
-      "PEP-DEX 无法连接到引擎。它可能仍在启动，或当前商户的节点连接已下线。请重试，或从顶部的选择器切换商户。",
-    openInSatchel: "在 PEP-DEX 中打开",
+      "{app} 无法连接到引擎。它可能仍在启动，或当前商户的节点连接已下线。请重试，或从顶部的选择器切换商户。",
+    openInSatchel: "在 {app} 中打开",
     noTauriBody:
-      "这是 PEP-DEX 的界面 — 它需要 Tauri 桥接才能连接引擎。请启动桌面应用（cargo tauri dev），而不是在浏览器中运行。",
+      "这是 {app} 的界面 — 它需要 Tauri 桥接才能连接引擎。请启动桌面应用（cargo tauri dev），而不是在浏览器中运行。",
   },
   settings: {
     title: "设置",
@@ -329,11 +322,11 @@ export const zhCn: Bundle = {
     themeDark: "深色",
     themeLight: "浅色",
     themeSystem: "跟随系统",
-    themeHint: "选择 PEP-DEX 的外观。“跟随系统”会遵循你的操作系统设置。",
+    themeHint: "选择 {app} 的外观。“跟随系统”会遵循你的操作系统设置。",
     language: "语言",
     languageHint: "随着翻译的贡献，会陆续加入更多语言。",
     network: "网络",
-    boards: "市场 牌板",
+    boards: "Corkboard 牌板",
     boardsDesc:
       "可选的自托管 HTTP 牌板。添加任何你信任的牌板；留空则仅依赖 Nostr。",
     boardsNone: "未配置",
@@ -365,7 +358,11 @@ export const zhCn: Bundle = {
     feeSaved: "已保存",
     feeReset: "重置为默认值",
     coins: "币种与节点",
-    coinsHint: "将每种币连接到你自己的节点。在保存任何内容前会先检查创世区块。",
+    coinsHint: "通过 Electrum 服务器或你自己的节点连接每种币。在保存任何内容前会先检查创世区块。",
+    expert: "专家选项",
+    allCoins: "显示所有币种",
+    allCoinsHint:
+      "{app} 隐藏了交换引擎支持的部分币种。开启后即可设置并交易这些币种。它们在这里测试较少：请从小额开始。",
     about: "关于",
     version: "版本 {version}",
     updateUpToDate: "已是最新",
@@ -378,11 +375,11 @@ export const zhCn: Bundle = {
       "此安装的标识。如果你在多台机器上运行同一个种子，每台机器都驱动自己的交换——其余的会在交换面板中以只读方式显示为“另一台机器”，若某台停止，你可以在此处接管它们。多机使用是为了故障转移和恢复，而不是同时从两台机器交易（它们共享同一个余额）。",
     trustModel: "你的密钥存放在哪里",
     trustModelBody:
-      "私密信息存放在引擎中，绝不在 PEP-DEX 中。商户种子位于引擎的数据文件夹内（加密或明文 — 由你选择）；PEP-DEX 不存储任何种子或口令。按设计，该种子是热的（仅中转密钥）— 请将可观的收益清扫到你自己的冷钱包。",
+      "私密信息存放在引擎中，绝不在 {app} 中。商户种子位于引擎的数据文件夹内（加密或明文 — 由你选择）；{app} 不存储任何种子或口令。按设计，该种子是热的（仅中转密钥）— 请将可观的收益清扫到你自己的冷钱包。",
   },
   coins: {
     intro:
-      "你的币会自动通过社区的公共服务器连接——无需任何设置。每个服务器都会先经过检查，你的币永远不会进入错误的网络。你可以在这里更换服务器或使用自己的节点。",
+      "通过公共 Electrum 服务器（无需节点；钱包依托你的 Pact 种子）连接每种币，或在该币支持时通过你自己的节点及其钱包连接。该钱包为你的交换腿注资并接收收益。在保存任何内容之前，{app} 会检查创世区块，以确保资金绝不会被发往错误的链。连接在你的所有商户之间共享。",
     networkBadge: "正在为 {network} 网络配置",
     needMerchant:
       "请先连接商户 — 币种设置需要引擎运行。请使用右上角的商户选择器。",
@@ -410,7 +407,7 @@ export const zhCn: Bundle = {
     // CoinSetup dialog.
     setupTitle: "连接 {coin}",
     setupIntro:
-      "将 PEP-DEX 指向你自己的 {sym} 节点。在节点通过创世区块检查之前不会保存任何内容 — 你的资金始终只会触及真正的 {sym} 链。",
+      "选择 {app} 连接 {sym} 的方式。在连接通过创世区块检查之前不会保存任何内容 — 你的资金始终只会触及真正的 {sym} 链。",
     confirmationsLabel: "确认数（达到即视为最终）",
     confirmationsHint:
       "在此链上，一笔注资或赎回需要达到多深才会被交换据以行动 — 即重组安全余量。允许范围为 {min}–{max}；留空则使用推荐的默认值（{default}），该值同时也是最大值。",
@@ -455,7 +452,7 @@ export const zhCn: Bundle = {
     connRpcLocal: "RPC（本地）",
     connRpcRemote: "RPC（远程）",
     connElectrumLocal: "Electrum（本地）",
-    connElectrumRemote: "社区服务器",
+    connElectrumRemote: "Electrum（远程）",
     connRpcTip:
       "此币种通过 RPC 与 Bitcoin Core 风格的节点通信；由节点的钱包为交换注资。",
     connElectrumTip:
@@ -464,31 +461,43 @@ export const zhCn: Bundle = {
     switchHidesBody:
       "你在此币种上的 pact 种子钱包仍持有 {balance} {sym}。切换到节点连接会将其隐藏 — 这些币仍安全地保存在你的种子上，并会在你切换回 Electrum 的那一刻重新出现，但在此之前它们不会显示，也无法为交换注资。建议先将它们发送到别处。",
     switchHidesConfirm: "仍然切换",
-    // Template picker (a coins.toml coin the engine version doesn't support).
+    // Template picker (a coin pack the engine did not load).
     unsupportedByEngine: "不支持",
     unsupportedByEngineTip:
-      "此币种在 coins.toml 中已定义，但未编译进此版本的引擎，因此无法交易。",
+      "引擎未加载此币种的包，因此无法交易。添加币种包后请重启 {app}；如果仍不受支持，说明该包无效。",
+    // A coin from a pack the user dropped in (not shipped with the build).
+    unofficial: "非官方",
+    unofficialTip:
+      "此币种来自在这台电脑上添加的币种包，而非随 {app} 附带的币种包。仅在你信任该包的来源时才进行交易。",
+  },
+  errors: {
+    funds: "币不足（含手续费）。",
+    network: "无法连接服务器。请检查网络，稍后再试。",
+    engine: "{app} 仍在启动中。请稍候再试。",
+    passphrase: "密码不正确。",
+    address: "该地址不适用于此币。",
+    tooSmall: "金额太小。",
   },
   coinWizard: {
+    connectAll: "全部通过 Electrum 连接",
+    connectAllHint: "无需节点：连接所有拥有公共服务器的币种。",
+    connectAllFailed: "连接失败：{coins}",
     title: "连接你的币种",
     intro:
-      "至少选择两种币，并将每种各自指向你自己的节点。一笔交换需要两条链，因此当两个节点连接并上线后即可开始交易。你之后可在设置中添加或更改币种。",
+      "至少选择两种币，并通过 Electrum 服务器（无需节点）或你自己的节点连接每一种。一笔交换需要两条链，因此当两种币连接并上线后即可开始交易。你之后可在设置中添加或更改币种。",
     progress: "已连接 {count} / {min} 种币",
     continue: "继续",
     live: "在线",
-    nodeDown: "节点下线",
+    nodeDown: "未连接",
   },
   wallets: {
-    // pep-dex: plain-language additions.
-    qrAlt: "地址二维码",
-    copyAddress: "复制地址",
     degraded: "降级",
     degradedWalletTip: "钱包服务器不可达 — 余额可能过期，发送将切换到备用服务器。",
     degradedViewsTip: "{total} 台中有 {down} 台 Electrum 服务器离线 — 备用服务器正在接管。",
     intro:
-      "用于兑换的币。只有你掌握密钥——PEP-DEX 从不保管你的币。",
+      "这些是你自己的钱包，位于你的 Pact 种子上或你自己的节点中（引擎用来为交换注资并接收收益的那些）— 你的密钥，你的机器。{app} 绝不持有你的资金。",
     hotSeedNudge:
-      "这里只放你想兑换的部分。储蓄请使用你自己的钱包。",
+      "这是热种子上的一个消费钱包，而非金库 — 请将可观的余额清扫到你自己的冷/核心钱包。",
     notConnected: "未连接",
     notConnectedBody: "请先连接商户 — 钱包视图需要引擎运行。",
     noCoins: "尚未设置任何币种",
@@ -516,6 +525,8 @@ export const zhCn: Bundle = {
       "来自你 pact 种子钱包的一个全新地址。发送到这里的币在确认后会计入余额。",
     receiveIntroRpc:
       "来自你节点钱包的一个全新地址。发送到这里的币在确认后会计入余额。",
+    qrAlt: "地址二维码",
+    copyAddress: "复制地址",
     receiveFreshNote:
       "每次打开此对话框都会得到一个全新地址。旧地址仍然有效 — 新地址只是更有利于隐私。",
     sendTitle: "发送 {sym}",
@@ -570,17 +581,17 @@ export const zhCn: Bundle = {
     bumpConfirm: "提高手续费",
   },
   corkboard: {
-    noBoardTitle: "未连接 市场",
+    noBoardTitle: "未连接 Corkboard",
     noBoardBody:
-      "市场 是一块共享的公告板，做市方在上面张贴报价。它从不撮合交易，也不持有任何资金 — 请将 PEP-DEX 指向一块你信任的牌板以浏览和发布。",
+      "Corkboard 是一块共享的公告板，做市方在上面张贴报价。它从不撮合交易，也不持有任何资金 — 请将 {app} 指向一块你信任的牌板以浏览和发布。",
     noPairs: "暂无可用交易对",
-    board: "市场",
+    board: "Corkboard",
     boardSettings: "在设置中配置",
     filterAll: "全部",
     filterMine: "我的",
     allPairs: "全部交易对",
     wireMismatchTip:
-      "此报价由不兼容的 PEP-DEX 版本发布——你们中一方需要更新后才能交易。",
+      "此报价由不兼容的 {app} 版本发布——你们中一方需要更新后才能交易。",
     allPairsTip:
       "浏览牌板上的每个交易对，包括你尚未设置的币种 — 那些报价在你连接该币之前仅供查看。",
     noOffers: "目前没有你可以接受的报价",
@@ -591,7 +602,7 @@ export const zhCn: Bundle = {
     offerStagedTip:
       "已从本设备发布，正等待中继回传确认。它正在广告中；一旦有中继回显，它就会上线。",
     take: "接受报价",
-    legDown: "此交易对中有一个节点已下线 — 请在接受前启动它（或检查设置 → 币种）。",
+    legDown: "此交易对中有一种币未连接 — 请在接受前到设置 → 币种中检查。",
     withdraw: "撤回",
     withdrawTip: "立即撤回 — 报价从不锁定资金",
     safetyRefund: "安全退款",
@@ -661,10 +672,10 @@ export const zhCn: Bundle = {
     maker: "Maker",
     taker: "Taker",
     title: "交换",
-    hint: "你的完整账本 — 进行中的交换在上方，已完成的交易在下方。你也可以从 市场 对进行中的交换执行操作。",
+    hint: "你的完整账本 — 进行中的交换在上方，已完成的交易在下方。你也可以从 Corkboard 对进行中的交换执行操作。",
     activeTitle: "进行中",
     historyTitle: "历史",
-    none: "尚无交换 — 去 市场 接受一条报价吧。",
+    none: "尚无交换 — 去 Corkboard 接受一条报价吧。",
     // Active-swaps dock action buttons + the refund-time label.
     cancel: "取消",
     dump: "导出日志",
@@ -676,8 +687,8 @@ export const zhCn: Bundle = {
     cancelTitle: "取消此交换？",
     cancelConfirm: "取消交换",
     cancelKeep: "保留它",
-    // Abort reason recorded on the swap when cancelled from PEP-DEX.
-    cancelReason: "在 PEP-DEX 中取消",
+    // Abort reason recorded on the swap when cancelled from Satchel.
+    cancelReason: "在 {app} 中取消",
     cancelBody:
       "这会在你注资之前放弃该交换。你的任何资金都尚未锁定，因此你不会损失任何东西 — 只是该报价不会完成。",
     foreignGroup: "另一台机器 · {machine}",
@@ -716,16 +727,15 @@ export const zhCn: Bundle = {
     },
   },
   fees: {
-    // pep-dex: plain-language additions.
-    total: "手续费合计：约 {give} + {get}",
-    details: "显示详情",
-    hideDetails: "隐藏详情",
     title: "网络成本预览",
     estimated: "预估",
     provisionalNote: "此 pactd 构建尚未提供费用估算。",
     summary: "一笔交换包含 2 笔需由你支付的链上交易：在支付链上注资，在收款链上赎回。",
     fallbackTip: "某个节点无法连接，因此采用了保守的默认费率 — 请将这些视为估计值。",
     ifItStalls: "（若停滞）",
+    total: "手续费合计：约 {give} + {get}",
+    details: "显示详情",
+    hideDetails: "隐藏详情",
   },
   funds: {
     checking: "正在检查资金…",
@@ -757,7 +767,7 @@ export const zhCn: Bundle = {
     expand: "展开日志",
     // Activity-log lines emitted by the frontend. `{err}` carries a raw engine
     // message (itself not translated — it comes from pactd over the wire).
-    noTauri: "未在 PEP-DEX 内运行 — 此界面需要 Tauri 桥接",
+    noTauri: "未在 {app} 内运行 — 此界面需要 Tauri 桥接",
     startupError: "启动：{err}",
     notConnected: "未连接：{err}",
     connected: "已连接到 pactd {version}",
@@ -837,19 +847,6 @@ export const zhCn: Bundle = {
     aborted: "在任何资金转移之前已取消。",
   },
   progress: {
-    // pep-dex: plain-language additions.
-    step: "第 {n} 步，共 4 步",
-    step1: "已找到对方——正在准备兑换",
-    step2: "你的币正在被安全锁定",
-    step3: "双方均已锁定——正在完成",
-    step4: "即将完成——你的币正在到账",
-    eta: "约剩 {min} 分钟",
-    calm: "你无需做任何事——保持 PEP-DEX 打开即可。如果兑换无法完成，你的币会自动退回。",
-    offTip: "如果电脑关机，你的币依然安全。重新开机并打开 PEP-DEX，兑换会继续。如果无法完成，安全期过后你的币会自动退回。",
-    state: {
-      refunded: "已退回",
-      aborted: "已取消",
-    },
     awaitingLock: "等待对方锁定",
     awaitingOurLock: "等待您的锁定",
     awaitingClaim: "等待对方认领",
@@ -865,7 +862,7 @@ export const zhCn: Bundle = {
     tab: "通知",
     section: "桌面通知",
     intro:
-      "交换需要一段时间，并且会自行推进 — 当 PEP-DEX 在后台、某笔交换达到一个里程碑时，你会收到系统通知。当你正看着窗口时，不会有任何通知。",
+      "交换需要一段时间，并且会自行推进 — 当 {app} 在后台、某笔交换达到一个里程碑时，你会收到系统通知。当你正看着窗口时，不会有任何通知。",
     master: "启用通知",
     masterHint: "总开关 — 一键打开或关闭下方的全部通知。",
     evStarted: "交换已开始",
@@ -879,21 +876,21 @@ export const zhCn: Bundle = {
     evReorg: "重组警告",
     evReorgHint: "一次链重组波及了你参与的交换 — 正在重新检查。",
     test: "发送测试通知",
-    testTitle: "PEP-DEX",
+    testTitle: "{app}",
     testBody: "通知功能正常。",
-    denied: "操作系统正在拦截通知 — 请在系统通知设置中允许 PEP-DEX。",
+    denied: "操作系统正在拦截通知 — 请在系统通知设置中允许 {app}。",
     testSent:
-      "已交给操作系统。若没有弹出通知：开发（未打包）版本经常被抑制 — Windows 只对已安装的应用可靠地显示弹出通知。安装版 PEP-DEX 可正常通知；也请检查勿扰模式 / 通知设置。",
+      "已交给操作系统。若没有弹出通知：开发（未打包）版本经常被抑制 — Windows 只对已安装的应用可靠地显示弹出通知。安装版 {app} 可正常通知；也请检查勿扰模式 / 通知设置。",
     titleStarted: "交换已开始",
     titleLocks: "交换进展",
     titleCompleted: "交换已完成",
     titleFailed: "交换未完成",
     titleReorg: "重组警告",
     reorgBody: "{coin}：检测到链重组 — 正在重新核对确认数。",
-    trayNone: "PEP-DEX — 没有进行中的交换",
-    trayOne: "PEP-DEX — 1 笔交换进行中",
-    trayMany: "PEP-DEX — {count} 笔交换进行中",
-    trayOpen: "打开 PEP-DEX",
+    trayNone: "{app} — 没有进行中的交换",
+    trayOne: "{app} — 1 笔交换进行中",
+    trayMany: "{app} — {count} 笔交换进行中",
+    trayOpen: "打开 {app}",
     trayQuit: "退出",
   },
   exit: {
@@ -905,7 +902,7 @@ export const zhCn: Bundle = {
     liveBodyMany:
       "有 {count} 笔交换正在进行中。它们受链上时间锁约束 — 引擎必须持续运行，才能在截止时间前赎回或退款。",
     keepRunningExplain:
-      "关闭窗口会让引擎在后台继续运行，从而以无界面方式完成交换。你随时可以重新打开 PEP-DEX 来查看。",
+      "关闭窗口会让引擎在后台继续运行，从而以无界面方式完成交换。你随时可以重新打开 {app} 来查看。",
     forceQuitWarn: "现在强制退出会停止引擎，并可能损失资金。",
     // {word} is the confirm word below; a translation may localize both together.
     typeToConfirm: "若仍要强制退出，请在下方输入 {word}。",
@@ -916,38 +913,29 @@ export const zhCn: Bundle = {
     forceQuit: "强制退出",
     offersTitle: "你有已发布的报价",
     offersBodyOne:
-      "你的 1 条报价仍在 市场 上。报价不锁定任何资金，但保留它意味着在 PEP-DEX 关闭期间对手方仍可接受它 — 引擎会处理该接受。",
+      "你的 1 条报价仍在 Corkboard 上。报价不锁定任何资金，但保留它意味着在 {app} 关闭期间对手方仍可接受它 — 引擎会处理该接受。",
     offersBodyMany:
-      "你的 {count} 条报价仍在 市场 上。报价不锁定任何资金，但保留它们意味着在 PEP-DEX 关闭期间对手方仍可接受 — 引擎会处理这些接受。",
+      "你的 {count} 条报价仍在 Corkboard 上。报价不锁定任何资金，但保留它们意味着在 {app} 关闭期间对手方仍可接受 — 引擎会处理这些接受。",
     withdrawExit: "全部撤回并退出",
     handoffFailed:
-      "无法将引擎交接为后台继续运行：{err}。PEP-DEX 保持打开，引擎会继续看护你的兑换 — 请解决问题后重试。",
+      "无法将引擎交接为后台继续运行：{err}。{app} 保持打开，引擎会继续看护你的兑换 — 请解决问题后重试。",
   },
   unlock: {
     title: "解锁商户",
     body:
-      "此商户的种子已加密。请输入其口令以在本次会话中解锁 — PEP-DEX 仅将其保存在内存中，并在退出时遗忘。",
+      "此商户的种子已加密。请输入其口令以在本次会话中解锁 — {app} 仅将其保存在内存中，并在退出时遗忘。",
     switchMerchant: "切换商户",
     unlock: "解锁",
   },
   fx: {
-    cashrate: "我的汇率（{sym}）",
+    cashrate: "Cashrate（{sym}）",
     cashrateTip:
-      "你用自己的货币给 1 {sym} 定的价 — EUR、USD、RMB，随你习惯用哪种。所有 ~Cash 数字都由你的汇率推算而来，并按币种记住。仅用于显示 — PEP-DEX 绝不联网获取价格。",
+      "你用自己的货币给 1 {sym} 定的价 — EUR、USD、RMB，随你习惯用哪种。所有 ~Cash 数字都由你的汇率推算而来，并按币种记住。仅用于显示 — {app} 绝不联网获取价格。",
     cashrateNoContext:
-      "此处呈灰色 — 汇率绑定到你正在查看的交易对。请打开 市场 或某个报价表单，为其计价币设置汇率。",
+      "此处呈灰色 — 汇率绑定到你正在查看的交易对。请打开 Corkboard 或某个报价表单，为其计价币设置汇率。",
     cashUnit: "~Cash",
     refTip:
-      "按你自己的汇率 计 — 这是你的参考，不是市场价。按报价自身的价格计算，其两条腿价值相同。通过页眉处的汇率标签设置汇率。",
-  },
-  // pep-dex: plain-language error explanations (technical detail follows in brackets).
-  errors: {
-    funds: "币不足（含手续费）。",
-    network: "无法连接服务器。请检查网络，稍后再试。",
-    engine: "PEP-DEX 仍在启动中。请稍候再试。",
-    passphrase: "密码不正确。",
-    address: "该地址不适用于此币。",
-    tooSmall: "金额太小。",
+      "按你自己的 Cashrate 计 — 这是你的参考，不是市场价。按报价自身的价格计算，其两条腿价值相同。通过页眉处的汇率标签设置汇率。",
   },
   common: {
     cancel: "取消",

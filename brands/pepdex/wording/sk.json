@@ -1,0 +1,20 @@
+{
+  "app.name": "PEP-⁠DEX",
+  "nav.corkboard": "Trh",
+  "makeOffer.intro": "Zverejnite podpísanú ponuku na Trh. Nič sa nezamyká — je to len inzerát; kedykoľvek ho stiahnite a swap sa začne až vtedy, keď ho niekto prijme a obe strany ho podfinancujú.",
+  "makeOffer.note": "Ponuka s pevnou veľkosťou — nič sa nezamkne, kým ju niekto neprijme. Sumy sú on-chain; navyše platíte sieťové poplatky a Trh si neúčtuje nič. Timelock je okno na automatické vrátenie, ak sa swap zasekne.",
+  "settings.boards": "Trhy",
+  "coins.connElectrumRemote": "Komunitné servery",
+  "wallets.hotSeedNudge": "Drž tu len to, čo chceš vymeniť. Na úspory používaj vlastnú peňaženku.",
+  "corkboard.noBoardTitle": "Žiadny pripojený Trh",
+  "corkboard.noBoardBody": "Trh je zdieľaná nástenka, na ktorú makeri pripínajú ponuky. Nikdy nepáruje obchody ani nedrží mince — nasmerujte {app} na ten, ktorému dôverujete, aby ste prehliadali a zverejňovali.",
+  "corkboard.board": "Trh",
+  "swaps.hint": "Vaša úplná účtovná kniha — prebiehajúce swapy hore, dokončené obchody dole. Na aktívne swapy môžete reagovať aj z Trh.",
+  "swaps.none": "Zatiaľ žiadne swapy — prijmite ponuku na Trh.",
+  "exit.offersBodyOne": "1 vaša ponuka je stále na Trh. Ponuky nič nezamykajú, ale jej ponechaním môžu protistrany stále prijať, kým je {app} zatvorený — engine prijatie obslúži.",
+  "exit.offersBodyMany": "{count} vašich ponúk je stále na Trh. Ponuky nič nezamykajú, ale ich ponechaním môžu protistrany stále prijať, kým je {app} zatvorený — engine prijatia obslúži.",
+  "fx.cashrate": "Môj kurz ({sym})",
+  "fx.cashrateNoContext": "Tu je zošednuté — kurz sa viaže na pár, na ktorý sa práve pozeráte. Otvorte Trh alebo formulár ponuky a nastavte kurz pre mincu, v ktorej sa pár kótuje.",
+  "fx.refTip": "Podľa vášho vlastného kurzu — vaša referencia, nie trhová cena. Obe strany ponuky majú pri jej vlastnej cene rovnakú hodnotu. Kurzy nastavíte cez čip v hlavičke.",
+  "wallets.intro": "Tvoje mince na výmenu. Kľúče máš len ty — {app} nikdy tvoje mince neuchováva."
+}

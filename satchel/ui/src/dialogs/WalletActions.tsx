@@ -49,7 +49,7 @@ export function ReceiveDialog({ coin, onClose }: { coin: CoinInfo; onClose: () =
   const [address, setAddress] = useState<string | null>(null);
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
-  // pep-dex: a QR code of the address, so a phone wallet can scan it.
+  // The address as a QR code, so a phone wallet can scan it.
   const [qr, setQr] = useState<string | null>(null);
 
   useEffect(() => {
@@ -81,7 +81,12 @@ export function ReceiveDialog({ coin, onClose }: { coin: CoinInfo; onClose: () =
           <>
           {qr && (
             <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
-              <Box component="img" src={qr} alt={t("wallets.qrAlt")} sx={{ width: 220, height: 220, borderRadius: 1, border: 1, borderColor: "divider" }} />
+              <Box
+                component="img"
+                src={qr}
+                alt={t("wallets.qrAlt")}
+                sx={{ width: 220, height: 220, borderRadius: 1, border: 1, borderColor: "divider" }}
+              />
             </Box>
           )}
           <Box
@@ -116,7 +121,6 @@ export function ReceiveDialog({ coin, onClose }: { coin: CoinInfo; onClose: () =
           <Button
             fullWidth
             variant="contained"
-            size="large"
             startIcon={<ContentCopyIcon />}
             disabled={!address}
             sx={{ mt: 1.5 }}
@@ -135,9 +139,7 @@ export function ReceiveDialog({ coin, onClose }: { coin: CoinInfo; onClose: () =
         </Typography>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button variant="contained" onClick={onClose}>
-          {t("wallets.close")}
-        </Button>
+        <Button onClick={onClose}>{t("wallets.close")}</Button>
       </DialogActions>
     </Dialog>
   );
@@ -204,9 +206,12 @@ function useFeeChoice(coinId: string): FeeChoice {
 
   // Decimal sat/vB (up to 3 places = the estimator's sat/kvB resolution).
   const customVb = parseAmount(customRate);
+  // Ceiling as the engine applies it: 500 sat/vB, or ten times the coin's own
+  // minimum where that is higher (Dogecoin family: 1000 sat/vB to relay).
+  const maxVb = Math.max(500, (est?.min_sat_per_vb ?? 0) * 10);
   const rate =
     sel === "custom"
-      ? Number.isFinite(customVb) && customVb > 0 && customVb <= 500
+      ? Number.isFinite(customVb) && customVb > 0 && customVb <= maxVb
         ? customVb
         : null
       : (est?.[sel] ?? null);

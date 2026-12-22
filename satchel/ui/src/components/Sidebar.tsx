@@ -37,7 +37,7 @@ import { useDialogs } from "../ui/dialogs";
 import Identicon from "./Identicon";
 import { shortId } from "../identity";
 import { C } from "../theme";
-import logoUrl from "../assets/app-logo.png";
+import logoUrl from "@brand/logo.svg";
 
 // Primary nav (UI_REQUIREMENTS): two venue groups — PUBLIC (the noticeboard +
 // posting to it) and PRIVATE (bilateral off-market slips) — then Swaps (the
@@ -169,7 +169,6 @@ export default function Sidebar({
               fontWeight: 700,
               fontSize: 20,
               lineHeight: 1.1,
-              whiteSpace: "nowrap",
               color: "primary.main",
             }}
           >

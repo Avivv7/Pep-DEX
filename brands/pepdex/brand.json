@@ -1,0 +1,30 @@
+{
+  "name": "PEP-DEX",
+  "window_title": "PEP-DEX — trustless Pepecoin swaps",
+  "identifier": "io.github.avivv7.pepdex",
+  "short_description": "Trustless P2P atomic swaps for Pepecoin",
+  "long_description": "PEP-DEX — desktop wallet for trustless cross-chain atomic swaps between Pepecoin and BTC, LTC and DOGE. Bundles the pactd swap engine and the pact-cli client. Non-custodial: keys never leave this computer.",
+  "ports": {
+    "mainnet": 9767,
+    "testnet": 9768,
+    "regtest": 9769
+  },
+  "update_repo": "Avivv7/pep-dex",
+  "user_agent": "PEP-DEX",
+  "coins": [
+    "pep",
+    "ltc",
+    "btc",
+    "doge"
+  ],
+  "theme": {
+    "dark": {
+      "primary": "#3fae66",
+      "primary_contrast": "#0f1a13"
+    },
+    "light": {
+      "primary": "#269B4D",
+      "primary_contrast": "#ffffff"
+    }
+  }
+}

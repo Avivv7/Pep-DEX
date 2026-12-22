@@ -1,0 +1,20 @@
+{
+  "app.name": "PEP-⁠DEX",
+  "nav.corkboard": "Turgus",
+  "makeOffer.intro": "Paskelbkite pasirašytą pasiūlymą Turgus lentoje. Niekas neužrakinama — tai tik skelbimas; galite atšaukti bet kada, o mainai prasideda tik tada, kai kas nors juos priima ir abi pusės finansuoja.",
+  "makeOffer.note": "Fiksuoto dydžio pasiūlymas — niekas neužrakinama, kol kas nors jo nepriima. Sumos yra grandinėje; tinklo mokesčius mokate papildomai, o Turgus nieko neima. Laiko užraktas — tai automatinio grąžinimo langas, jei mainai užstringa.",
+  "settings.boards": "Turgus lentos",
+  "coins.connElectrumRemote": "Bendruomenės serveriai",
+  "wallets.hotSeedNudge": "Laikyk čia tik tai, ką nori keisti. Santaupoms naudok savo piniginę.",
+  "corkboard.noBoardTitle": "Neprijungta jokia Turgus",
+  "corkboard.noBoardBody": "Turgus — tai bendra skelbimų lenta, kurioje sudarytojai prisega pasiūlymus. Ji niekada nesuderina sandorių ir nelaiko monetų — nukreipkite {app} į tą, kuria pasitikite, kad naršytumėte ir skelbtumėte.",
+  "corkboard.board": "Turgus",
+  "swaps.hint": "Jūsų visas žurnalas — vykstantys mainai viršuje, baigti sandoriai apačioje. Veiksmus su vykstančiais mainais taip pat galite atlikti iš Turgus.",
+  "swaps.none": "Mainų dar nėra — priimkite pasiūlymą Turgus lentoje.",
+  "exit.offersBodyOne": "1 jūsų pasiūlymas vis dar yra Turgus lentoje. Pasiūlymai nieko neužrakina, bet palikus jį kontrahentai vis tiek gali jį priimti, kol {app} uždaryta — variklis aptarnaus priėmimą.",
+  "exit.offersBodyMany": "{count} jūsų pasiūlymų vis dar yra Turgus lentoje. Pasiūlymai nieko neužrakina, bet palikus juos kontrahentai vis tiek gali juos priimti, kol {app} uždaryta — variklis aptarnaus priėmimus.",
+  "fx.cashrate": "Mano kursas ({sym})",
+  "fx.cashrateNoContext": "Čia papilkinta — kursas susiejamas su pora, kurią žiūrite. Atidarykite Turgus arba pasiūlymo formą, kad nustatytumėte jos kotiruojamos monetos kursą.",
+  "fx.refTip": "Pagal jūsų pačių kursą — jūsų atskaita, ne rinkos kaina. Abi pasiūlymo atkarpos jo paties kaina vertos tiek pat. Kursus nustatykite per antraštės lustelį.",
+  "wallets.intro": "Tavo monetos keitimui. Raktus turi tik tu — {app} niekada nesaugo tavo monetų."
+}

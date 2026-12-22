@@ -17,6 +17,7 @@ import AddIcon from "@mui/icons-material/Add";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import BlockIcon from "@mui/icons-material/Block";
 import { useApp } from "../AppContext";
+import { usePrefs } from "../prefs";
 import { useContacts } from "../contacts";
 import { useDenom } from "../denom";
 import { useFx, useFxContext } from "../fx";
@@ -45,6 +46,7 @@ import {
 } from "../format";
 import { C } from "../theme";
 import type { BookSide, Denom, OfferState } from "../format";
+import { showsCoin } from "../brand";
 import type { Offer, Pair } from "../api/types";
 
 type Leg = (sats: number, coin: string) => string;
@@ -106,6 +108,7 @@ export default function CorkboardScreen() {
   const confirmTake = useTakeConfirm();
   const navigate = useNavigate();
   const t = useT();
+  const allCoins = usePrefs().prefs.all_coins;
 
   // Seed from the last snapshot so navigating back to the board renders the last
   // book at once, then the load below refreshes it. A null-owner snapshot (from
@@ -115,7 +118,11 @@ export default function CorkboardScreen() {
     lastBoard && (lastBoard.owner === null || lastBoard.owner === identity) ? lastBoard : undefined;
   const [loaded, setLoaded] = useState(!!snap);
   const [boardErr, setBoardErr] = useState<string | null>(null);
-  const [offers, setOffers] = useState<Offer[]>(() => snap?.offers ?? []);
+  // The snapshot is filtered again: the "show all coins" option may have been
+  // switched off since it was taken.
+  const [offers, setOffers] = useState<Offer[]>(() =>
+    (snap?.offers ?? []).filter((o) => showsCoin(o.body.give_asset) && showsCoin(o.body.get_asset)),
+  );
   // Own offers shown optimistically but not yet seen back from a relay.
   const [stagedIds, setStagedIds] = useState<Set<string>>(() => new Set(snap?.staged ?? []));
   const [available, setAvailable] = useState<Set<string>>(() => new Set(snap?.available ?? []));
@@ -212,6 +219,8 @@ export default function CorkboardScreen() {
       /* listmyoffers is optional (older pactd / no offers) */
     }
     setStagedIds(staged);
+    // Offers in a coin this face leaves out are not shown.
+    list = list.filter((o) => showsCoin(o.body.give_asset) && showsCoin(o.body.get_asset));
     setOffers(list);
     setLoaded(true);
     // Refresh the navigation snapshot so the next return paints instantly. Written
@@ -238,7 +247,8 @@ export default function CorkboardScreen() {
     return () => clearInterval(t2);
     // boardNonce: an out-of-band change (a post completing after navigation)
     // pokes an immediate reload instead of waiting out the poll tick.
-  }, [loadOffers, identity, boardNonce]);
+    // allCoins: the expert option changes which offers `showsCoin` lets through.
+  }, [loadOffers, identity, boardNonce, allCoins]);
 
   // Configured boards (from satchel.json). Default the selector to the first.
   const boards = useMemo(() => savedBoards.split(",").map((s) => s.trim()).filter(Boolean), [savedBoards]);
