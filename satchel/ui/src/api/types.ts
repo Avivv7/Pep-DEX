@@ -38,6 +38,9 @@ export interface UiPrefs {
   offer_ttl_min: number;
   /** Desktop-notification switches (issue #55). */
   notify: NotifyPrefs;
+  /** Expert option: show every shipped coin, not only the ones the brand
+   *  lists. Off by default. */
+  all_coins: boolean;
 }
 
 /** OS-notification toggles (issue #55): one master switch + one per event kind
@@ -100,7 +103,7 @@ export interface CoinConn {
   extra_backends?: string[];
 }
 
-/** Per-(coin, network) connection defaults from a coins.toml template,
+/** Per-(coin, network) connection defaults from a coin pack,
  *  returned by the `list_coin_templates` Satchel command. */
 export interface NetConnDefaults {
   rpc_host: string;
@@ -111,6 +114,8 @@ export interface NetConnDefaults {
   wallet: string;
   /** Default Electrum servers for the nodeless mode (pre-fill the URL list). */
   electrum?: string[];
+  /** false = the coin is reached through Electrum servers only. */
+  node_supported?: boolean;
 }
 
 /** One coin template (connection defaults + presentation) for the picker. */
@@ -120,6 +125,8 @@ export interface CoinTemplate {
   symbol: string;
   decimals: number;
   has_icon: boolean;
+  /** false = a pack the user dropped in, not one shipped with the build. */
+  official: boolean;
   defaults: NetConnDefaults;
 }
 
@@ -440,6 +447,9 @@ export interface CoinInfo {
   display_name: string;
   symbol: string;
   configured?: boolean;
+  /** false = from a coin pack the user dropped in, not shipped with the
+   *  build. Absent (an older engine) reads as official. */
+  official?: boolean;
   status?: string; // "ok" or an error string
   tip_height?: number;
   capabilities?: Capabilities;

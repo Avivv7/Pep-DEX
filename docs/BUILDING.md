@@ -1,83 +1,49 @@
 # Building and testing PEP-DEX
 
-Everything is Rust (cargo); the desktop app's interface adds a Node/Vite layer.
+PEP-DEX is upstream [Satchel](https://github.com/PoC-Consortium/satchel) built with
+the brand `pepdex`. The swap engine, the coin definitions, the relays and the
+interface are upstream's. The differences are:
 
-> Some folder and crate names (`satchel/`, `pact/`, `corkboard/`, …) are kept
-> from the upstream project PEP-DEX is forked from, so upstream updates can
-> still be merged. Users never see these names.
+| Where | What |
+|---|---|
+| `brands/pepdex/` | name, identifier, ports, colours, logo, icons, wording, shown coins |
+| `.github/workflows/release.yml` | the default brand is `pepdex` |
+| `.github/workflows/ci.yml` | additionally builds and tests the `pepdex` brand |
+| `.github/workflows/pep-probe.yml` | checks the public Electrum servers |
+| `satchel/src/main.rs`, `adopt_pep_dex_config` | takes over the settings of PEP-DEX versions before 1.1 (`pep-dex.json`) |
+| `README.md`, `docs/BUILDING.md`, `docs/RELEASE-CHECKLIST.md`, `docs/PEP-PLAN.md` | documentation |
 
-## Prerequisites
+Do not change the `identifier` or the `ports` in `brands/pepdex/brand.json`: the
+identifier is the name of the data folder that holds the users' wallets.
 
-- **Rust** (stable) and cargo
-- **Node ≥ 24** and npm (for the app interface)
-- **Tauri CLI 2** for app bundles: `cargo install tauri-cli --version "^2"`
-- Linux only: `libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`
-- For the regtest tests: Python 3
+## Building
 
-## Swap engine (pactd, libswap)
-
-```sh
-cd pact
-cargo test -p libswap --lib        # engine unit tests
-cargo test -p pactd                # daemon tests
-```
-
-Chain parameters, wallet and Electrum client (vendored btcx crates):
+Prerequisites are upstream's, see [wiki/Building-from-Source.md](wiki/Building-from-Source.md).
 
 ```sh
-cd vendor/btcx
-cargo test --workspace
+export SATCHEL_BRAND=pepdex
+cargo build --release --manifest-path pact/Cargo.toml -p pactd -p pact-cli
+mkdir -p satchel/binaries
+cp pact/target/release/pactd    satchel/binaries/pactd-<target-triple>
+cp pact/target/release/pact-cli satchel/binaries/pact-cli-<target-triple>
+(cd satchel/ui && npm ci)
+node brands/tauri-config.mjs pepdex
+cd satchel && cargo tauri build --config tauri.brand.conf.json
 ```
 
-## Desktop app
+## Test installers without a release
+
+*Actions → Release Satchel → Run workflow*, choose the branch, leave the brand
+empty. The installers are attached to the run. Only a version tag creates a
+(draft) release.
+
+## Taking over a new Satchel version
 
 ```sh
-cd satchel/ui && npm install && npm run build   # interface → ui/dist
-npx playwright test                              # interface tests
-cd .. && cargo test                              # app shell tests
-cargo tauri dev                                  # development window
-cargo tauri build                                # installer for this OS
+git remote add upstream https://github.com/PoC-Consortium/satchel
+git fetch upstream --tags
+git merge v<version>
 ```
 
-The app shell embeds `ui/dist` at compile time, so build the interface first.
-`cargo test` in the app folder also needs the engine binaries next to it:
-
-```sh
-cd pact && cargo build -p pactd -p pact-cli
-mkdir -p ../satchel/binaries
-cp target/debug/pactd    ../satchel/binaries/pactd-<target-triple>
-cp target/debug/pact-cli ../satchel/binaries/pact-cli-<target-triple>
-```
-
-## Coins
-
-All supported coins, their chain parameters, default Electrum servers, icons
-and confirmation depths are defined in `satchel/coins.toml`. A coin can be
-switched off with `disabled_coins = [...]` at the top of that file.
-
-## Tests with real nodes (regtest)
-
-`tools/pep-regtest/` runs complete PEP ↔ LTC swaps against real `pepecoind` and
-`litecoind` regtest nodes, including a full swap through `pactd` with ElectrumX
-and an automatic-refund scenario. See [tools/pep-regtest/README.md](../tools/pep-regtest/README.md).
-
-## Checking the public Electrum servers
-
-```sh
-cd pact
-cargo run -p libswap --example electrum_probe -- pep --all          # TLS, protocol, genesis
-cargo run -p libswap --example electrum_probe -- pep --history <address>   # wallet-sync calls
-```
-
-The same checks run on GitHub: *Actions → PEP Electrum Probe* (optionally with an
-address for the wallet-sync diagnosis).
-
-## GitHub Actions
-
-| Workflow | What it does |
-|----------|--------------|
-| `ci.yml` | Engine, app shell, interface and end-to-end tests |
-| `pep.yml` | Vendored crates, PEP ↔ LTC regtest swaps with the real swap code |
-| `pep-probe.yml` | Checks the shipped Electrum servers |
-| `pep-build.yml` | Test installers for macOS, Windows and Linux (manual start) |
-| `release.yml` | Official release, only from a version tag |
+Conflicts can only appear in the files listed above. If upstream removed a text
+that `brands/pepdex/wording/` rewords, the interface build stops and names the key.

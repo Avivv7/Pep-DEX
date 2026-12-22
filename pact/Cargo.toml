@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["libswap", "pactd", "pact-cli", "../vendor/electrum-btcx"]
+members = ["coins", "libswap", "pactd", "pact-cli"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,15 +11,19 @@ repository = "https://github.com/PoC-Consortium/satchel"
 [workspace.dependencies]
 libswap = { path = "libswap" }
 
-# The extracted btcx crates (github.com/PoC-Consortium/btcx): chain params +
-# registry, wallet key derivation, seed-at-rest storage, the Electrum
-# connection layer, and the BDK on-chain wallet. Pinned by rev — bump
-# deliberately, never track a branch.
-params-btcx = { git = "https://github.com/PoC-Consortium/btcx", rev = "6907bacb132324e460cbe55d3765b4350bb56e61" }
-keys-btcx = { git = "https://github.com/PoC-Consortium/btcx", rev = "6907bacb132324e460cbe55d3765b4350bb56e61" }
-seedstore = { git = "https://github.com/PoC-Consortium/btcx", rev = "6907bacb132324e460cbe55d3765b4350bb56e61" }
-electrum-btcx = { git = "https://github.com/PoC-Consortium/btcx", rev = "6907bacb132324e460cbe55d3765b4350bb56e61" }
-wallet-btcx = { git = "https://github.com/PoC-Consortium/btcx", rev = "6907bacb132324e460cbe55d3765b4350bb56e61", features = ["swap-support"] }
+# The shared btcx workspace (github.com/PoC-Consortium/btcx): the wallet
+# stack — chain params type + codec, wallet key derivation, seed-at-rest
+# storage, the Electrum connection layer, the BDK on-chain wallet — and the
+# BTCX values (params-btcx). Pinned by rev — bump deliberately, never track a
+# branch. All from ONE rev: the crates share the `ChainParams` type.
+chain-params = { git = "https://github.com/PoC-Consortium/btcx", rev = "d6b5679338d7ef4731b743294a650703cb6307e3", features = ["legacy-chains"] }
+chain-keys = { git = "https://github.com/PoC-Consortium/btcx", rev = "d6b5679338d7ef4731b743294a650703cb6307e3", features = ["legacy-chains"] }
+seedstore = { git = "https://github.com/PoC-Consortium/btcx", rev = "d6b5679338d7ef4731b743294a650703cb6307e3" }
+chain-electrum = { git = "https://github.com/PoC-Consortium/btcx", rev = "d6b5679338d7ef4731b743294a650703cb6307e3" }
+chain-wallet = { git = "https://github.com/PoC-Consortium/btcx", rev = "d6b5679338d7ef4731b743294a650703cb6307e3", features = ["swap-support", "legacy-chains"] }
+params-btcx = { git = "https://github.com/PoC-Consortium/btcx", rev = "d6b5679338d7ef4731b743294a650703cb6307e3" }
+# Satchel's own coin registry + the other coins' definitions.
+pact-coins = { path = "coins" }
 
 # Bitcoin stack — versions must stay mutually compatible (all on bitcoin 0.32).
 bitcoin = { version = "0.32.102", features = ["serde", "rand-std"] }
@@ -40,6 +44,7 @@ toml = "1.1.6"
 anyhow = "1.0.104"
 thiserror = "2.0.20"
 hex = "0.4.3"
+bech32 = "0.12"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 tracing-appender = "0.2.5"
@@ -47,11 +52,3 @@ tracing-appender = "0.2.5"
 [profile.release]
 lto = true
 overflow-checks = true
-
-[patch."https://github.com/PoC-Consortium/btcx"]
-electrum-btcx = { path = "../vendor/electrum-btcx" }
-# pep-dex: alle btcx-Crates liegen im Repo (vendor/btcx), damit wir sie für PEP/DOGE anpassen können.
-params-btcx = { path = "../vendor/btcx/params-btcx" }
-keys-btcx = { path = "../vendor/btcx/keys-btcx" }
-seedstore = { path = "../vendor/btcx/seedstore" }
-wallet-btcx = { path = "../vendor/btcx/wallet-btcx" }

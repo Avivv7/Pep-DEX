@@ -15,9 +15,9 @@ import time
 sys.path.insert(0, os.path.normpath(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
 
+from framework import binaries  # noqa: E402
 from framework.daemon import Party  # noqa: E402
 from framework.services import Corkboard, NostrRelay  # noqa: E402
-from framework.stack import COINS_TOML  # noqa: E402
 from framework.testbase import PactTestFramework, run_scenarios  # noqa: E402
 from framework.util import (  # noqa: E402
     FEE_SLACK,
@@ -336,10 +336,8 @@ def test_v1_swap_ltc_leg_b(h):
     h.ltc.generate(110, "bob_ltc")  # >100 for coinbase maturity
 
     alice = Party("v1ltc-alice", h, h.workdir, "alice_btcx", "alice_btc",
-                  coins_file=COINS_TOML,
                   extra_coins=[("ltc", h.ltc.rpc_url(wallet="alice_ltc"))]).start()
     bob = Party("v1ltc-bob", h, h.workdir, "bob_btcx", "bob_btc",
-                coins_file=COINS_TOML,
                 extra_coins=[("ltc", h.ltc.rpc_url(wallet="bob_ltc"))]).start()
     try:
         t2, t1 = regtest_timelocks(h)
@@ -370,6 +368,58 @@ def test_v1_swap_ltc_leg_b(h):
     finally:
         alice.stop()
         bob.stop()
+
+
+def test_coin_fingerprint_mismatch(h):
+    """Two clients that define a coin differently must refuse each other
+    BEFORE any funds move. Alice and Bob both add the user coin `ltcu` (the
+    LTC node under another id); Bob's pack declares a lock-time skew Alice's
+    does not, so their fingerprints differ and Bob rejects Alice's init.
+    Carol holds Alice's exact pack and accepts the same init.
+    Handshake only — no funds move. Requires Harness(with_ltc=True)."""
+    assert h.ltc is not None, "this test needs Harness(with_ltc=True)"
+    h.ltc.create_wallet("alice_ltc")
+    h.ltc.create_wallet("bob_ltc")
+    ltc_pack = open(os.path.join(binaries.REPO_DIR, "coins", "ltc", "coin.toml"),
+                    encoding="utf-8").read().replace('coin_id = "ltc"', 'coin_id = "ltcu"')
+    assert "[regtest]" in ltc_pack
+
+    def packs_dir(name, body):
+        root = os.path.join(h.workdir, f"fp-coins-{name}")
+        os.makedirs(os.path.join(root, "ltcu"))
+        with open(os.path.join(root, "ltcu", "coin.toml"), "w", encoding="utf-8") as f:
+            f.write(body)
+        return root
+
+    same = packs_dir("same", ltc_pack)
+    skewed = packs_dir("skewed", ltc_pack.replace(
+        "[regtest]", "[regtest]\nlocktime_skew_secs = 7200"))
+    alice = Party("fp-alice", h, h.workdir, "alice_btcx", "alice_btc", coins_dir=same,
+                  extra_coins=[("ltcu", h.ltc.rpc_url(wallet="alice_ltc"))]).start()
+    bob = Party("fp-bob", h, h.workdir, "bob_btcx", "bob_btc", coins_dir=skewed,
+                extra_coins=[("ltcu", h.ltc.rpc_url(wallet="bob_ltc"))]).start()
+    carol = Party("fp-carol", h, h.workdir, "bob_btcx", "bob_btc", coins_dir=same,
+                  extra_coins=[("ltcu", h.ltc.rpc_url(wallet="bob_ltc"))]).start()
+    try:
+        fp = lambda p: {c["id"]: c for c in p.rpc("listcoins")["coins"]}["ltcu"]["fingerprint"]
+        assert fp(alice) == fp(carol) != fp(bob), (fp(alice), fp(bob), fp(carol))
+
+        t2, t1 = regtest_timelocks(h)
+        m_init = msg(h.workdir, "fp_init.json")
+        alice.cli("offer", "--give", f"btcx:{GIVE_POCX}", "--get", "ltcu:0.5",
+                  "--t1", str(t1), "--t2", str(t2), "--out", m_init)
+        try:
+            bob.cli("accept", "--in", m_init, "--out", msg(h.workdir, "fp_accept_bob.json"))
+            raise AssertionError("accept succeeded across differing coin definitions")
+        except RuntimeError as exc:
+            assert "defined differently" in str(exc), exc
+            print("[e2e] correctly rejected: coin fingerprint mismatch")
+        carol.cli("accept", "--in", m_init, "--out", msg(h.workdir, "fp_accept_carol.json"))
+        print("[e2e] matching coin fingerprint accepted")
+    finally:
+        alice.stop()
+        bob.stop()
+        carol.stop()
 
 
 def test_chain_watched_funding(h):
@@ -762,12 +812,16 @@ def test_coin_setup(h):
     and rejecting a cross-wired one."""
     alice = Party("alice7", h, h.workdir, "alice_btcx", "alice_btc").start()
     try:
-        # listcoins: both shipped coins, both configured (the harness launches
-        # pactd with --coin btcx=.../--coin btc=...), both connected to the right chain.
+        # listcoins: every shipped coin pack, all official; btcx + btc are
+        # configured (the harness launches pactd with --coin btcx=.../--coin
+        # btc=...) and connected to the right chain, ltc is merely offered.
         info = alice.rpc("listcoins")
         assert info["network"] == "regtest", info
         by_id = {c["id"]: c for c in info["coins"]}
-        assert set(by_id) == {"btcx", "btc"}, by_id
+        assert set(by_id) == {"btcx", "btc", "ltc", "doge", "pep"}, by_id
+        assert all(c["official"] is True for c in by_id.values()), by_id
+        assert by_id["ltc"]["configured"] is False, by_id["ltc"]
+        assert by_id["ltc"]["status"] == "unconfigured", by_id["ltc"]
         for cid in ("btcx", "btc"):
             c = by_id[cid]
             assert c["configured"] is True, c
@@ -801,9 +855,44 @@ def test_coin_setup(h):
             assert "wrong chain" in str(exc).lower() or "genesis" in str(exc).lower(), exc
             print("[e2e] correctly rejected: btcx pointed at the BTC node")
 
-        print("[e2e] coin-setup scenario OK")
     finally:
         alice.stop()
+
+    # User coin packs: a folder dropped into --coins-dir becomes an UNOFFICIAL
+    # coin; a broken pack is skipped; a pack named like a shipped coin can
+    # never replace it.
+    packs = os.path.join(h.workdir, "user-coins")
+    ltc_pack = open(os.path.join(binaries.REPO_DIR, "coins", "ltc", "coin.toml"),
+                    encoding="utf-8").read()
+    user_packs = {
+        "ltcu": ltc_pack.replace('coin_id = "ltc"', 'coin_id = "ltcu"'),
+        "broken": "this is not a coin pack = [",
+        "btc": ltc_pack.replace('coin_id = "ltc"', 'coin_id = "btc"'),
+    }
+    for folder, body in user_packs.items():
+        os.makedirs(os.path.join(packs, folder))
+        with open(os.path.join(packs, folder, "coin.toml"), "w", encoding="utf-8") as f:
+            f.write(body)
+    carol = Party("alice7-packs", h, h.workdir, "alice_btcx", "alice_btc",
+                  coins_dir=packs).start()
+    try:
+        by_id = {c["id"]: c for c in carol.rpc("listcoins")["coins"]}
+        assert set(by_id) == {"btcx", "btc", "ltc", "doge", "pep", "ltcu"}, by_id
+        assert by_id["ltcu"]["official"] is False, by_id["ltcu"]
+        assert by_id["ltcu"]["bech32_hrp"] == "rltc", by_id["ltcu"]
+        # The shipped btc survived the impostor folder: still official, still
+        # Bitcoin's regtest chain, still live.
+        assert by_id["btc"]["official"] is True, by_id["btc"]
+        assert by_id["btc"]["bech32_hrp"] == "bcrt", by_id["btc"]
+        assert by_id["btc"]["status"] == "ok", by_id["btc"]
+        # The unofficial coin joins pair resolution like any other.
+        pairs = carol.rpc("listpairs")["pairs"]
+        assert any({p["coin_a"], p["coin_b"]} == {"btc", "ltcu"} for p in pairs), pairs
+        print("[e2e] user coin pack OK (unofficial; shipped ids protected)")
+
+        print("[e2e] coin-setup scenario OK")
+    finally:
+        carol.stop()
 
 
 def _drive_board_swap(h, maker, taker, want_completed):
@@ -1633,6 +1722,12 @@ class V1SwapLtcLegB(PactTestFramework):
         test_v1_swap_ltc_leg_b(self.h)
 
 
+class CoinFingerprintMismatch(PactTestFramework):
+    with_ltc = True
+    def run_test(self):
+        test_coin_fingerprint_mismatch(self.h)
+
+
 class FundingBumpDescendantBelt(PactTestFramework):
     def run_test(self):
         test_funding_bump_descendant_belt(self.h)
@@ -1746,6 +1841,7 @@ SCENARIOS = [
     SiblingFundingQueueV1,
     RefundSurvivesOtherChainOutage,
     V1SwapLtcLegB,
+    CoinFingerprintMismatch,
     FundingBumpDescendantBelt,
     BalanceValidation,
     CreateImportThenSwap,

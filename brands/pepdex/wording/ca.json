@@ -1,0 +1,20 @@
+{
+  "app.name": "PEP-⁠DEX",
+  "nav.corkboard": "Mercat",
+  "makeOffer.intro": "Publica una oferta signada al Mercat. No es bloqueja res — només és un anunci; retira-la quan vulguis, i un intercanvi només comença quan algú l'accepta i les dues parts financen.",
+  "makeOffer.note": "Oferta de mida fixa — no es bloqueja res fins que algú l'accepta. Les quantitats són on-chain; pagues les comissions de xarxa a part i el Mercat no cobra res. El timelock és la finestra de reemborsament automàtic si un intercanvi s'encalla.",
+  "settings.boards": "Mercats",
+  "coins.connElectrumRemote": "Servidors de la comunitat",
+  "wallets.hotSeedNudge": "Guarda aquí només el que vulguis intercanviar. Per als estalvis, fes servir la teva pròpia cartera.",
+  "corkboard.noBoardTitle": "Cap Mercat connectat",
+  "corkboard.noBoardBody": "Un Mercat és un tauler d'anuncis compartit on els makers fixen ofertes. Mai emparella tractes ni conté monedes — apunta {app} a un en què confiïs per navegar i publicar.",
+  "corkboard.board": "Mercat",
+  "swaps.hint": "El teu llibre complet — intercanvis en curs a dalt, tractes finalitzats a sota. També pots actuar sobre intercanvis actius des del Mercat.",
+  "swaps.none": "Encara no hi ha intercanvis — accepta una oferta al Mercat.",
+  "exit.offersBodyOne": "1 oferta teva encara és al Mercat. Les ofertes no bloquegen res, però deixar-la publicada vol dir que les contraparts encara poden acceptar-la mentre {app} està tancat — el motor atendrà l'acceptació.",
+  "exit.offersBodyMany": "{count} ofertes teves encara són al Mercat. Les ofertes no bloquegen res, però deixar-les publicades vol dir que les contraparts encara poden acceptar-les mentre {app} està tancat — el motor atendrà les acceptacions.",
+  "fx.cashrate": "El meu tipus ({sym})",
+  "fx.cashrateNoContext": "Aquí està en gris — la tarifa es vincula al parell que estàs mirant. Obre el Mercat o un formulari d'oferta per establir la tarifa de la seva moneda de cotització.",
+  "fx.refTip": "Al teu propi tipus — la teva referència, no un preu de mercat. Les dues potes d'una oferta valen el mateix al seu propi preu. Estableix les tarifes amb el xip de la capçalera.",
+  "wallets.intro": "Les teves monedes per intercanviar. Només tu tens les claus: {app} mai no guarda les teves monedes."
+}

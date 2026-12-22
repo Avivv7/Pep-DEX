@@ -1,0 +1,23 @@
+{
+  "app.name": "PEP-⁠DEX",
+  "nav.corkboard": "Tori",
+  "makeOffer.intro": "Julkaise allekirjoitettu tarjous Torille. Mitään ei lukita — se on vain ilmoitus; vedä pois milloin tahansa, ja swap alkaa vasta kun joku ottaa sen ja molemmat osapuolet rahoittavat sen.",
+  "makeOffer.note": "Kiinteäkokoinen tarjous — mitään ei lukita ennen kuin joku ottaa sen. Määrät ovat ketjussa; maksat verkkomaksut päälle ja Tori ei veloita mitään. Timelock on automaattinen palautusikkuna, jos swap jumiutuu.",
+  "status.openInSatchel": "Avaa tämä {app}issä",
+  "settings.boards": "Torit",
+  "settings.trustModelBody": "Salaisuudet sijaitsevat moottorissa, ei koskaan {app}issä. Kauppiaan seed sijaitsee moottorin datakansiossa (salattuna tai selkokielisenä — sinun valintasi); {app} ei tallenna seediä tai salasanaa. Seed on suunnittelultaan kuuma (vain siirtoavaimet) — pyyhkäise huomattavat tuotot omaan kylmälompakkoosi.",
+  "coins.connElectrumRemote": "Yhteisön palvelimet",
+  "wallets.hotSeedNudge": "Pidä täällä vain se, mitä haluat vaihtaa. Säästöille käytä omaa lompakkoa.",
+  "corkboard.noBoardTitle": "Ei yhdistettyä Toria",
+  "corkboard.noBoardBody": "Tori on jaettu ilmoitustaulu, jolle tekijät kiinnittävät tarjouksia. Se ei koskaan sovita kauppoja tai pidä hallussaan kolikoita — osoita {app} sellaiseen, johon luotat, selataksesi ja julkaistaksesi.",
+  "corkboard.board": "Tori",
+  "swaps.hint": "Koko kirjanpitosi — käynnissä olevat swapit ylhäällä, valmiit kaupat alla. Voit myös toimia aktiivisten swapien suhteen Torilta.",
+  "swaps.none": "Ei vielä swapeja — ota tarjous Torilta.",
+  "swaps.cancelReason": "peruutettu {app}issä",
+  "exit.offersBodyOne": "1 tarjouksesi on yhä Torilla. Tarjoukset eivät lukitse mitään, mutta sen esillä jättäminen tarkoittaa, että vastapuolet voivat silti ottaa sen, kun {app} on suljettu — moottori palvelee oton.",
+  "exit.offersBodyMany": "{count} tarjoustasi on yhä Torilla. Tarjoukset eivät lukitse mitään, mutta niiden esillä jättäminen tarkoittaa, että vastapuolet voivat silti ottaa ne, kun {app} on suljettu — moottori palvelee otot.",
+  "fx.cashrate": "Oma kurssi ({sym})",
+  "fx.cashrateNoContext": "Harmaana tässä — kurssi sitoutuu pariin, jota katsot. Avaa Tori tai tarjouslomake asettaaksesi kurssin sen noteerauskolikolle.",
+  "fx.refTip": "Omalla kurssillasi — oma viitteesi, ei markkinahinta. Tarjouksen molemmat osat ovat samanarvoisia sen omalla hinnalla. Aseta kurssit yläpalkin chipistä.",
+  "wallets.intro": "Kolikkosi vaihtoa varten. Avaimet ovat vain sinulla — {app} ei koskaan säilytä kolikoitasi."
+}

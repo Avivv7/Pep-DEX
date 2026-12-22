@@ -18,7 +18,7 @@ The old scripts map to:
     knockdown.ps1                  -> --down
 
 SAFETY: teardown is PID/port-only off framework.util's mainnet-safe registry —
-never by process name, never 9767/9768 (the live mainnet/testnet pactd).
+never by process name, never 9737/9738 (the live mainnet/testnet pactd).
 Close the Satchel window (the MAIN window in two-observer) to tear the whole
 stack down; --keep leaves the backdrop running until Ctrl+C instead.
 """
@@ -63,7 +63,6 @@ from framework.services import (  # noqa: E402
     Corkboard,
     NostrRelay,
 )
-from framework.stack import COINS_TOML  # noqa: E402
 
 # The multi-electrs drill's DEAD endpoint: nothing ever listens here, proving
 # a down server stays a cold standby (never dialed into a stall).
@@ -152,8 +151,8 @@ def print_banner(args, board, relay, electrs_list, tag):
     if args.satchel == "two-observer":
         lines += [
             "", "  Two Satchel windows, SAME seed, over one local relay:",
-            "    MAIN 'Alice'  (pactd :9769) — you drive make/take here.",
-            "    OBSERVER      (pactd :9770) — follows Alice read-only.",
+            "    MAIN 'Alice'  (pactd :9739) — you drive make/take here.",
+            "    OBSERVER      (pactd :9740) — follows Alice read-only.",
             "  SEED BOTH WINDOWS with the SAME phrase (create merchant -> IMPORT):",
             f"    {FOLLOW_MNEMONIC}",
             "  The driver auto-funds Alice once seeded; a bot auto-takes her offers.",
@@ -185,7 +184,7 @@ def run_viewer(args):
     ports = [satchel.VIEWER_PORT, satchel.VITE_PORT]
     print("[viewer] stopping any prior viewer run (PID + port only) ...")
     satchel.teardown(ports=ports, hunt_orphans=False, tag="viewer")
-    base_name = "io.github.avivv7.pepdex-viewer" if args.persist else "io.github.avivv7.pepdex-watchpg"
+    base_name = "org.pocx.satchel-viewer" if args.persist else "org.pocx.satchel-watchpg"
     view_dir = satchel.config_base(base_name)
     if not args.persist and os.path.exists(view_dir):
         import shutil
@@ -197,7 +196,7 @@ def run_viewer(args):
         subprocess.run(["cargo", "build", "--manifest-path",
                         os.path.join(binaries.PACT_DIR, "Cargo.toml"),
                         "-p", "pactd", "-p", "pact-cli"], check=True)
-    cfg = os.path.join(view_dir, "pep-dex.json")
+    cfg = os.path.join(view_dir, "satchel.json")
     if args.persist and os.path.exists(cfg):
         satchel.refresh_pactd_path(view_dir)
         print("[viewer] reusing existing satchel.json (your setup persists).")
@@ -316,10 +315,10 @@ def run_regtest(args):
             bob_extra = [("ltc", h.ltc.rpc_url(wallet="bob_ltc"))] if h.ltc else []
             carol_extra = [("ltc", h.ltc.rpc_url(wallet="carol_ltc"))] if h.ltc else []
             bob = Party("bob", h, h.workdir, "bob_btcx", "bob_btc",
-                        auto_fund=True, tick_secs=2, coins_file=COINS_TOML,
+                        auto_fund=True, tick_secs=2,
                         coin_confs=confs, extra_coins=bob_extra, **conn).start()
             carol = Party("carol", h, h.workdir, "carol_btcx", "carol_btc",
-                          auto_fund=True, tick_secs=2, coins_file=COINS_TOML,
+                          auto_fund=True, tick_secs=2,
                           coin_confs=confs, extra_coins=carol_extra, **conn).start()
             bots = [bob, carol]
 
@@ -349,10 +348,9 @@ def run_regtest(args):
                     nostr_relays=[relay.ws_url] if relay else [],
                     listen_port=satchel.MANAGED_PORT, tick_secs=tick,
                     ui_extra={"onboarded": True} if observer else None)
-                satchel.copy_coin_templates(net)
                 satchel.stage_sidecars()
                 if observer:
-                    obs_base = satchel.config_base("io.github.avivv7.pepdex-observer")
+                    obs_base = satchel.config_base("org.pocx.satchel-observer")
                     obs_net = os.path.join(obs_base, "regtest")
                     satchel.wipe_pactd_state(obs_net)
                     satchel.write_satchel_json(
@@ -369,14 +367,14 @@ def run_regtest(args):
                         exe, "regtest", webview_dir=os.path.join(net, "webview2"),
                         log_prefix="satchel-alice")
                     if not satchel.wait_health(satchel.MANAGED_PORT):
-                        raise RuntimeError("Alice's pactd never came up on :9769 "
+                        raise RuntimeError("Alice's pactd never came up on :9739 "
                                            f"(see {satchel.LOG_DIR}/satchel-alice.err.log)")
                     obs_proc = satchel.launch_built(
                         exe, "regtest", data_dir=obs_base,
                         webview_dir=os.path.join(obs_base, "webview2"),
                         log_prefix="satchel-observer")
                     if not satchel.wait_health(satchel.OBSERVER_PORT):
-                        raise RuntimeError("the observer's pactd never came up on :9770 "
+                        raise RuntimeError("the observer's pactd never came up on :9740 "
                                            f"(see {satchel.LOG_DIR}/satchel-observer.err.log)")
                 else:
                     main_proc = satchel.launch_tauri_dev("regtest")
@@ -412,12 +410,12 @@ def run_regtest(args):
                     time.sleep(miner.base_secs)
                     miner.tick()
                     if observer:
-                        for label, port in (("Alice (MAIN :9769)", satchel.MANAGED_PORT),
-                                            ("observer (:9770)", satchel.OBSERVER_PORT)):
+                        for label, port in (("Alice (MAIN :9739)", satchel.MANAGED_PORT),
+                                            ("observer (:9740)", satchel.OBSERVER_PORT)):
                             if port not in seeded:
-                                base = ("io.github.avivv7.pepdex-observer"
+                                base = ("org.pocx.satchel-observer"
                                         if port == satchel.OBSERVER_PORT
-                                        else "io.github.avivv7.pepdex")
+                                        else "org.pocx.satchel")
                                 info = managed_rpc(port, "getinfo", base=base)
                                 if info and info.get("identity"):
                                     seeded.add(port)

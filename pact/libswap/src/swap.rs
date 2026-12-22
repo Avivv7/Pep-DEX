@@ -55,7 +55,7 @@ pub const MIN_LEG_VALUE_SAT: u64 = 330 + REDEEM_TX_VSIZE * OFFER_PLANNING_FEERAT
 /// swap that could fund but then strand, unspendable above dust once fees are
 /// paid near its deadline (spec §6.4). Labels legs from the maker's view
 /// (`give`/`get`), matching the offer body.
-/// pep-dex: [`MIN_LEG_VALUE_SAT`] generalised per chain. The leg must stay
+/// [`MIN_LEG_VALUE_SAT`] generalised per chain. The leg must stay
 /// spendable above the chain's dust (Core per-script rule, at least 330, or
 /// the chain's `dust_floor_sat`) after one redeem at a plausible
 /// near-deadline feerate: [`OFFER_PLANNING_FEERATE`], or twice the chain's
@@ -73,7 +73,7 @@ pub fn min_leg_value_sat(chain: &ChainParams, wrap: HtlcWrap) -> u64 {
         .saturating_add(vsize.saturating_mul(planning))
 }
 
-/// pep-dex: [`ensure_leg_values_viable`] against each leg's own chain
+/// [`ensure_leg_values_viable`] against each leg's own chain
 /// minimum ([`min_leg_value_sat`]). `give`/`get` are (chain, amount) from the
 /// maker's view.
 pub fn ensure_leg_values_viable_on(
@@ -112,7 +112,7 @@ pub fn ensure_leg_values_viable(give_sat: u64, get_sat: u64) -> Result<()> {
 pub const REDEEM_TX_VSIZE: u64 = 155;
 pub const REFUND_TX_VSIZE: u64 = 146;
 
-/// pep-dex: worst-case sizes of the same spends from a **P2SH** HTLC (chains
+/// Worst-case sizes of the same spends from a **P2SH** HTLC (chains
 /// without SegWit, so no witness discount).
 ///
 /// Redeem scriptSig: sig push (1+73), pubkey push (1+33), preimage push
@@ -121,7 +121,7 @@ pub const REFUND_TX_VSIZE: u64 = 146;
 /// 1, scriptSig 242, sequence 4), output count 1, one P2PKH output 34,
 /// locktime 4: 327 bytes. The refund drops the preimage push (33 bytes) and
 /// uses OP_0 as selector: 294 bytes. Checked against real pepecoind spends
-/// in tools/pep-regtest.
+/// on regtest.
 pub const REDEEM_TX_VSIZE_P2SH: u64 = 327;
 pub const REFUND_TX_VSIZE_P2SH: u64 = 294;
 
@@ -133,7 +133,7 @@ pub const REFUND_TX_VSIZE_P2SH: u64 = 294;
 /// sensible mid-point; real wallet selection (more inputs) may differ.
 pub const FUND_TX_VSIZE: u64 = 160;
 
-/// pep-dex: funding-tx estimate on a legacy chain (Pepecoin/Dogecoin): one
+/// Funding-tx estimate on a legacy chain (Pepecoin/Dogecoin): one
 /// P2PKH input (~148 B) + the P2SH HTLC output (32 B) + P2PKH change (34 B)
 /// + 10 B overhead ≈ 224; rounded up. Fee preview only, like the above.
 pub const FUND_TX_VSIZE_LEGACY: u64 = 226;
@@ -215,7 +215,7 @@ impl SwapParams {
     }
 
     /// The chain-A HTLC: Bob redeems with `s`, Alice refunds at T1. Wrapped
-    /// as P2WSH or P2SH according to chain A's capabilities (pep-dex).
+    /// as P2WSH or P2SH according to chain A's capabilities.
     pub fn htlc_a(&self) -> Result<Htlc> {
         Ok(Htlc::new(
             self.hash_h,
@@ -228,7 +228,7 @@ impl SwapParams {
     }
 
     /// The chain-B HTLC: Alice redeems with `s`, Bob refunds at T2. Wrapped
-    /// as P2WSH or P2SH according to chain B's capabilities (pep-dex).
+    /// as P2WSH or P2SH according to chain B's capabilities.
     pub fn htlc_b(&self) -> Result<Htlc> {
         Ok(Htlc::new(
             self.hash_h,
@@ -252,7 +252,7 @@ fn signed_htlc_spend(
     key: &SecretKey,
     build_witness: impl FnOnce(Vec<u8>, Vec<u8>, &ScriptBuf) -> Witness,
 ) -> Result<Transaction> {
-    // pep-dex: never below the chain's dust floor (Pepecoin/Dogecoin 0.01).
+    // Never below the chain's dust floor (Pepecoin/Dogecoin 0.01).
     let dust = dust_threshold(&destination).max(htlc.min_output_sat);
     ensure!(
         htlc_value_sat > fee_sat + dust,
@@ -274,7 +274,7 @@ fn signed_htlc_spend(
         }],
     };
 
-    // pep-dex: P2SH legs sign the legacy sighash (scriptCode = the redeem
+    // P2SH legs sign the legacy sighash (scriptCode = the redeem
     // script) and carry the same items in the scriptSig instead of the
     // witness.
     let digest: [u8; 32] = match htlc.wrap {
@@ -554,7 +554,7 @@ mod tests {
             .to_string();
         assert!(get_err.contains("get leg"), "{get_err}");
     }
-    // ---- pep-dex: P2SH legs ----------------------------------------------
+    // ---- P2SH legs ----------------------------------------------
 
     #[test]
     fn p2sh_redeem_and_refund_are_authentic_with_items_in_script_sig() {
@@ -685,7 +685,7 @@ mod tests {
         assert_eq!(params.htlc_b().unwrap().wrap, HtlcWrap::P2wsh);
         assert!(params.htlc_a().unwrap().script_pubkey().is_p2wsh());
     }
-    /// A Pepecoin-like chain for the pep-dex fee/dust tests: values from
+    /// A Pepecoin-like chain for the fee/dust tests: values from
     /// Pepecoin Core 1.1.0 (0.01 PEP/kB to be mined, dust 0.01 PEP).
     fn pep_like() -> ChainParams {
         ChainParams {
@@ -760,21 +760,22 @@ mod tests {
         use bitcoin::hashes::Hash;
         use bitcoin::PubkeyHash;
         let pep = pep_like();
+        let policy = crate::fee_policy::FeeBumpPolicy::default();
+        assert_eq!(policy.max_feerate_sat_vb, 500);
         // Bitcoin-scaled operator ceiling kept on BTC...
-        assert_eq!(BTC_REGTEST.fee_ceiling_sat_kvb(500), 500_000);
+        assert_eq!(policy.chain_ceiling_sat_kvb(&BTC_REGTEST), 500_000);
         // ...but never below 10x the chain minimum on Pepecoin.
-        assert_eq!(pep.fee_ceiling_sat_kvb(500), 10_000_000);
+        assert_eq!(policy.chain_ceiling_sat_kvb(&pep), 10_000_000);
         let p2pkh = ScriptBuf::new_p2pkh(&PubkeyHash::from_byte_array([1u8; 20]));
         assert_eq!(BTC_REGTEST.dust_for(&p2pkh), 546);
         assert_eq!(pep.dust_for(&p2pkh), 1_000_000);
-        let policy = crate::fee_policy::FeeBumpPolicy::default();
         // Pepecoin market 1000 sat/vB is not clamped to 500.
         assert_eq!(
             policy.target_feerate_capped(
                 1000,
                 100_000_000,
                 327,
-                pep.fee_ceiling_sat_kvb(500) / 1000
+                policy.chain_ceiling_sat_kvb(&pep) / 1000
             ),
             1000
         );

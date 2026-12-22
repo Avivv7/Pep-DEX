@@ -34,7 +34,7 @@ test("first-run welcome cannot be dismissed with Escape", async ({ page }) => {
   page.on("pageerror", error => errors.push(error.message));
   await boot(page);
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("Welcome to PEP-DEX");
+  await expect(dialog).toContainText("Welcome to Satchel");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeVisible();
   expect(errors).toEqual([]);
@@ -45,7 +45,7 @@ test("seed autocomplete preserves keyboard input and checksum gating", async ({ 
   page.on("pageerror", error => errors.push(error.message));
   await boot(page);
   await page.getByRole("button", { name: "Import", exact: true }).click();
-  await page.getByLabel("Profile name").fill("Import test");
+  await page.getByLabel("Merchant name").fill("Import test");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   const next = page.getByRole("button", { name: "Continue", exact: true });
   await expect(next).toBeDisabled();

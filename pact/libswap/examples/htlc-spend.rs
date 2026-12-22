@@ -1,6 +1,6 @@
-//! pep-dex test helper: build a v1 HTLC output script and its redeem/refund
+//! Test helper: build a v1 HTLC output script and its redeem/refund
 //! transactions with the REAL libswap code, so a regtest harness can check
-//! them against a live node (tools/pep-regtest/rust_htlc_check.py).
+//! them against a live node (the legacy-chain regtest harness).
 //!
 //! Usage: `htlc-spend '<json>'`, prints one JSON object.
 //!

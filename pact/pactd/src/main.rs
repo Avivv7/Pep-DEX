@@ -115,20 +115,25 @@ fn init_logging(data_dir: &Path) -> Option<tracing_appender::non_blocking::Worke
 }
 
 #[derive(Parser, Debug)]
-#[command(name = "pactd", version, about = "Pact swap daemon (PoCX trading)")]
+#[command(
+    name = "pactd",
+    version,
+    about = "Pact swap daemon (trustless atomic swaps)"
+)]
 struct Args {
     /// Data directory (seed, SQLite state, .cookie, pact.conf). Defaults to
     /// the platform data dir — %APPDATA%\Pact on Windows, ~/Library/
-    /// Application Support/PEP-DEX on macOS, ~/.pep-dex elsewhere — nested per
+    /// Application Support/Pact on macOS, ~/.pact elsewhere — nested per
     /// network (mainnet at the root, testnet/regtest beneath), bitcoind-style.
     #[arg(long)]
     data_dir: Option<PathBuf>,
-    /// Optional coin-templates file (`coins.toml`) that adds coins beyond the
-    /// two built-ins (btcx, btc). Loaded at startup and merged with the
-    /// built-ins (a file coin that collides with a built-in id is dropped).
-    /// Satchel passes the file it ships next to the executables.
+    /// Optional folder of user coin packs (`<DIR>/<coin_id>/coin.toml`) that
+    /// adds coins beyond the ones shipped with this build. Loaded at startup;
+    /// such coins are listed as unofficial (`official: false`) — whoever
+    /// dropped the pack vouches for it. A pack can never replace a shipped
+    /// coin. The app passes the `coins` folder of its config dir.
     #[arg(long)]
-    coins_file: Option<PathBuf>,
+    coins_dir: Option<PathBuf>,
     /// Per-coin chain-data backend, repeatable: `--coin <coin_id>=<url[,url]>`
     /// (e.g. `--coin btcx=http://user:pass@host:port/wallet/x`). The first URL
     /// is the wallet-qualified Core-RPC primary (funds swaps); the rest may be
@@ -151,7 +156,7 @@ struct Args {
     #[arg(long = "coin-confs")]
     coin_confs: Vec<String>,
     /// Listen address for the JSON-RPC endpoint. Loopback only.
-    #[arg(long, default_value = "127.0.0.1:9767")]
+    #[arg(long, default_value = "127.0.0.1:9737")]
     listen: std::net::SocketAddr,
     /// Network: regtest | testnet | mainnet.
     #[arg(long, default_value = "regtest")]
@@ -597,24 +602,11 @@ fn parse_coin_arg(spec: &str) -> Result<(String, String)> {
     Ok((id, urls.to_string()))
 }
 
-/// pep-dex: whether a `coin_id=…` launch argument names a disabled coin.
-fn spec_is_disabled(spec: &str) -> bool {
-    spec.split_once('=')
-        .is_some_and(|(id, _)| libswap::registry::is_disabled(id.trim()))
-}
-
 /// Assemble the per-coin backend map from the `--coin` flags — the single,
 /// generic way every coin is attached (no per-coin special cases).
 fn coins_from_args(args: &Args) -> Result<BTreeMap<String, String>> {
     let mut coins = BTreeMap::new();
     for spec in &args.coins {
-        // pep-dex: a coin switched off in coins.toml (`disabled_coins`) may
-        // still sit in an older saved configuration — skip it instead of
-        // refusing to start.
-        if spec_is_disabled(spec) {
-            tracing::warn!("--coin {spec:?} skipped: coin is disabled in coins.toml");
-            continue;
-        }
         let (id, urls) = parse_coin_arg(spec)?;
         coins.insert(id, urls);
     }
@@ -640,9 +632,6 @@ fn parse_coin_confs_arg(spec: &str) -> Result<(String, u32)> {
 fn coin_confs_from_args(args: &Args) -> Result<BTreeMap<String, u32>> {
     let mut map = BTreeMap::new();
     for spec in &args.coin_confs {
-        if spec_is_disabled(spec) {
-            continue;
-        }
         let (id, n) = parse_coin_confs_arg(spec)?;
         map.insert(id, n);
     }
@@ -1244,8 +1233,8 @@ async fn dispatch(app: &App, method: &str, params: Value) -> Result<Value> {
             let configured = blocking(app, |e| Ok(e.configured_coins())).await?;
             let mut coins = Vec::new();
             for def in libswap::registry::all().iter().copied() {
-                // Skip coins not defined on the active network (a file coin may
-                // ship e.g. regtest only).
+                // Skip coins not defined on the active network (a pack may
+                // define e.g. regtest only).
                 let Some(params) = def.params(net) else {
                     continue;
                 };
@@ -1313,6 +1302,12 @@ async fn dispatch(app: &App, method: &str, params: Value) -> Result<Value> {
                     "symbol": def.symbol,
                     "decimals": def.decimals,
                     "capabilities": def.capabilities,
+                    // false = from a pack the user dropped in, not shipped
+                    // with this build (the UI labels it).
+                    "official": def.official,
+                    // Digest of the swap-relevant definition; two clients can
+                    // trade a coin only if theirs match.
+                    "fingerprint": def.fingerprint(net),
                     "configured": is_conf,
                     "status": status,
                     "tip_height": tip,
@@ -1993,9 +1988,15 @@ async fn dispatch(app: &App, method: &str, params: Value) -> Result<Value> {
             // Targets clamp to Core's estimatesmartfee range (1..=1008).
             let fee = match (p.opt_u64(3, "conf_target"), p.opt_f64(4, "fee_rate")) {
                 (_, Some(rate)) => {
+                    // 500 sat/vB, or ten times the coin's own minimum where
+                    // that is higher (the Dogecoin family needs 1000 sat/vB
+                    // to relay) - the same rule as the swap fee ceiling.
+                    let floor_vb = libswap::registry::lookup(&parse_coin(&chain)?, net)
+                        .map_or(0, |c| c.min_feerate_sat_kvb / 1000);
+                    let max_vb = floor_vb.saturating_mul(10).max(500) as f64;
                     anyhow::ensure!(
-                        rate.is_finite() && rate > 0.0 && rate <= 500.0,
-                        "fee_rate must be between 0 and 500 sat/vB"
+                        rate.is_finite() && rate > 0.0 && rate <= max_vb,
+                        "fee_rate must be between 0 and {max_vb} sat/vB"
                     );
                     SendFee::RatePerKvb((rate * 1000.0).round() as u64)
                 }
@@ -2189,13 +2190,11 @@ fn write_cookie(data_dir: &Path) -> Result<String> {
 /// pact-cli mirrors this in its cookie autodiscovery — keep the two in sync.
 fn default_data_dir(network: &str) -> Result<PathBuf> {
     let base = if cfg!(target_os = "windows") {
-        // pep-dex: own default dir, never shared with an upstream pactd.
-        std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("PEP-DEX"))
+        std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("Pact"))
     } else if cfg!(target_os = "macos") {
-        std::env::var_os("HOME")
-            .map(|h| PathBuf::from(h).join("Library/Application Support/PEP-DEX"))
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/Pact"))
     } else {
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".pep-dex"))
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".pact"))
     }
     .context("no --data-dir and no platform default (HOME/APPDATA unset)")?;
     Ok(match network {
@@ -2209,7 +2208,7 @@ fn parse_network(name: &str) -> Result<Network> {
         "regtest" => Ok(Network::Regtest),
         "testnet" => Ok(Network::Testnet),
         "mainnet" => Ok(Network::Mainnet),
-        other => bail!("unknown network {other:?} (regtest | testnet)"),
+        other => bail!("unknown network {other:?} (regtest | testnet | mainnet)"),
     }
 }
 
@@ -2270,6 +2269,8 @@ async fn main() -> Result<()> {
     // and the relays never reach Connected; ws:// works because it skips TLS).
     // Install the provider explicitly, before any relay connection is attempted.
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    // The name Electrum servers see in `server.version`.
+    libswap::set_electrum_client_name("satchel");
     let mut args = Args::parse();
     if let Some(path) = &args.coin_config_file {
         let coins: Vec<String> = serde_json::from_slice(&std::fs::read(path)?)?;
@@ -2296,21 +2297,27 @@ async fn main() -> Result<()> {
     let _log_guard = init_logging(&data_dir);
     let passphrase = std::env::var("PACT_PASSPHRASE").ok();
 
-    // Load extra coins from coins.toml (if any) BEFORE anything touches the
-    // registry — `--coin` arg parsing validates ids against it. A bad file logs
-    // and falls back to the built-ins rather than refusing to boot.
-    if let Some(path) = &args.coins_file {
-        match libswap::registry::init_from_path(path) {
-            Ok(dropped) => {
-                tracing::info!(coins_file = %path.display(), "loaded coin templates");
-                for id in dropped {
+    // Load the user's coin packs (if any) BEFORE anything touches the
+    // registry — `--coin` arg parsing validates ids against it. Each pack
+    // stands alone: a bad one is logged and skipped, never refusing to boot.
+    if let Some(dir) = &args.coins_dir {
+        match libswap::registry::init_from_dir(dir) {
+            Ok(report) => {
+                for id in &report.loaded {
                     tracing::warn!(
-                        "coins.toml entry {id:?} dropped: collides with a built-in coin id"
+                        coins_dir = %dir.display(),
+                        "loaded UNOFFICIAL coin pack {id:?} (not shipped with this build)"
                     );
+                }
+                for id in &report.shadowed {
+                    tracing::warn!("coin pack {id:?} ignored: a shipped coin has that id");
+                }
+                for (id, why) in &report.rejected {
+                    tracing::error!("coin pack {id:?} rejected: {why}");
                 }
             }
             Err(err) => {
-                tracing::error!("coins.toml load failed ({err:#}); using built-in coins only");
+                tracing::error!("coin packs not loaded ({err:#}); using shipped coins only");
             }
         }
     }
@@ -2761,7 +2768,7 @@ mod tests {
             ("btc".to_string(), "http://a:1,tcp://b:2".to_string())
         );
         // Unknown coin, missing '=', and an empty URL list are all rejected.
-        assert!(parse_coin_arg("doge=http://a:1").is_err());
+        assert!(parse_coin_arg("nope=http://a:1").is_err());
         assert!(parse_coin_arg("btcx").is_err());
         assert!(parse_coin_arg("btcx=").is_err());
     }
@@ -2769,12 +2776,12 @@ mod tests {
     fn args_with(coins: Vec<&str>) -> Args {
         Args {
             data_dir: Some(PathBuf::from(".")),
-            coins_file: None,
+            coins_dir: None,
             coins: coins.into_iter().map(String::from).collect(),
             coin_config_file: None,
             delete_coin_config_file: false,
             coin_confs: vec![],
-            listen: "127.0.0.1:9767".parse().unwrap(),
+            listen: "127.0.0.1:9737".parse().unwrap(),
             network: "regtest".into(),
             board_url: None,
             nostr_relay: None,

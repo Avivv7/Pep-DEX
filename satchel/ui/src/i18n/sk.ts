@@ -3,7 +3,7 @@ import type { Bundle } from "./en";
 
 export const sk: Bundle = {
   app: {
-    name: "PEP-DEX",
+    name: "{app}",
   },
   // In-app update notifications (sidebar version badge + dialog).
   update: {
@@ -21,11 +21,11 @@ export const sk: Bundle = {
   // Risk disclaimer (first-run welcome + Settings → About).
   disclaimer: {
     title: "Vlastná úschova — vaše kľúče, vaša zodpovednosť",
-    body: "PEP-DEX vykonáva nekustodiálne atomické swapy: kľúče držíte iba vy a seed obchodníka drží horúce tranzitné kľúče počas prebiehajúceho swapu. Swapové protokoly (v1 HTLC a v2 Taproot/MuSig2) sú zrevidované a v prevádzke na mainnete. Pod licenciou MIT a poskytované tak, ako sú, bez akejkoľvek záruky — zálohujte si obnovovaciu frázu a používajte na vlastné riziko.",
+    body: "{app} vykonáva nekustodiálne atomické swapy: kľúče držíte iba vy a seed obchodníka drží horúce tranzitné kľúče počas prebiehajúceho swapu. Swapové protokoly (v1 HTLC a v2 Taproot/MuSig2) sú zrevidované a v prevádzke na mainnete. Pod licenciou MIT a poskytované tak, ako sú, bez akejkoľvek záruky — zálohujte si obnovovaciu frázu a používajte na vlastné riziko.",
   },
   nav: {
     public: "Verejné",
-    corkboard: "Trh",
+    corkboard: "Corkboard",
     postOffer: "Zverejniť ponuku",
     private: "Súkromné",
     privateCreate: "Vytvoriť lístok",
@@ -39,16 +39,9 @@ export const sk: Bundle = {
     coins: "Mince",
   },
   makeOffer: {
-    // pep-dex: plain-language additions.
-    totalSell: "Chceš spolu ({sym})",
-    totalBuy: "Platíš spolu ({sym})",
-    unitMode: "Zadať radšej cenu za mincu",
-    totalMode: "Zadať radšej celkovú sumu",
-    advanced: "Pokročilé nastavenia",
-    advancedHide: "Skryť pokročilé nastavenia",
     title: "Zverejniť ponuku",
     intro:
-      "Zverejnite podpísanú ponuku na Trh. Nič sa nezamyká — je to len inzerát; kedykoľvek ho stiahnite a swap sa začne až vtedy, keď ho niekto prijme a obe strany ho podfinancujú.",
+      "Zverejnite podpísanú ponuku na Corkboard. Nič sa nezamyká — je to len inzerát; kedykoľvek ho stiahnite a swap sa začne až vtedy, keď ho niekto prijme a obe strany ho podfinancujú.",
     give: "Vy dávate",
     want: "Vy dostávate",
     // Canonical pair + direction: pick the pair, choose Sell/Buy the base, enter
@@ -66,7 +59,7 @@ export const sk: Bundle = {
     balance: "Zostatok: {amt} {sym}",
     balanceLoading: "Zostatok: …",
     noCoins: "Žiadne nakonfigurované mince",
-    legDown: "Uzol jednej z týchto mincí je mimo prevádzky — spustite ho (alebo skontrolujte Nastavenia → Mince) pred zverejnením.",
+    legDown: "Jedna z týchto mincí nie je pripojená — skontrolujte ju v Nastavenia → Mince pred zverejnením.",
     // Swap-protocol pin (only offered when a pair+network supports more than
     // one). v2 label reuses coins.protoPrivate ("Private (Taproot)").
     protocol: "Typ swapu",
@@ -94,12 +87,12 @@ export const sk: Bundle = {
     validForMins: "{mins} min",
     validForHint:
       "Ako dlho ponuka zostane vypísaná. Kým ste online, udržiava sa automaticky aktuálna; potom vyprší. Zatvorením aplikácie ju stiahnete.",
-    note: "Ponuka s pevnou veľkosťou — nič sa nezamkne, kým ju niekto neprijme. Sumy sú on-chain; navyše platíte sieťové poplatky a Trh si neúčtuje nič. Timelock je okno na automatické vrátenie, ak sa swap zasekne.",
+    note: "Ponuka s pevnou veľkosťou — nič sa nezamkne, kým ju niekto neprijme. Sumy sú on-chain; navyše platíte sieťové poplatky a Corkboard si neúčtuje nič. Timelock je okno na automatické vrátenie, ak sa swap zasekne.",
     post: "Zverejniť ponuku",
     makeSlip: "Vytvoriť lístok",
     slipTitle: "Váš súkromný ponukový lístok",
     slipExplainer:
-      "Pošlite ho svojmu priateľovi. Vloží ho do PEP-DEX, aby ho prijal. Nič sa nezamyká; vyprší za {ttl}.",
+      "Pošlite ho svojmu priateľovi. Vloží ho do {app}, aby ho prijal. Nič sa nezamyká; vyprší za {ttl}.",
     copy: "Kopírovať",
     copied: "Skopírované",
     makeAnother: "Vytvoriť ďalší",
@@ -186,9 +179,9 @@ export const sk: Bundle = {
     intro:
       "Obchodník je jedna obchodná identita — má vlastný seed a históriu swapov. Obchodovanie pod iným obchodníkom udržiava kontexty neprepojiteľné (jednorazová identita). Vaše hlavné mince žijú vo vašej vlastnej peňaženke, nie tu.",
     // First-run welcome (empty merchant manager).
-    welcomeTitle: "Vitajte v PEP-DEX",
+    welcomeTitle: "Vitajte v {app}",
     welcomeIntro:
-      "PEP-DEX obchoduje pod „obchodníkom“ — jednou obchodnou identitou s vlastným seedom. Zatiaľ žiadneho nemáte: vytvorte si nového alebo importujte existujúcu obnovovaciu frázu a začnite.",
+      "{app} obchoduje pod „obchodníkom“ — jednou obchodnou identitou s vlastným seedom. Zatiaľ žiadneho nemáte: vytvorte si nového alebo importujte existujúcu obnovovaciu frázu a začnite.",
     importMerchant: "Importovať obchodníka",
     none: "Zatiaľ žiadni obchodníci.",
     switch: "prepnúť",
@@ -222,7 +215,7 @@ export const sk: Bundle = {
     recoveryLabel: "Obnovovacia fráza",
     encrypt: "Šifrovať",
     encryptDesc:
-      "Prístupová fráza chráni seed v pokoji. Zadávate ju raz za reláciu — PEP-DEX ju nikdy neukladá. Poznámka: bezobslužné automatické vrátenie sa po reštarte pozastaví, kým ju znova nezadáte.",
+      "Prístupová fráza chráni seed v pokoji. Zadávate ju raz za reláciu — {app} ju nikdy neukladá. Poznámka: bezobslužné automatické vrátenie sa po reštarte pozastaví, kým ju znova nezadáte.",
     noPassphrase: "Bez prístupovej frázy (odporúčané)",
     noPassphraseDesc:
       "Automatické vrátenie funguje aj cez reštarty bez čohokoľvek na zadávanie — toto je len horúci tranzitný seed. Cena: prístup k súboru/hostiteľovi odhalí tranzitné kľúče a identitu tohto obchodníka.",
@@ -230,7 +223,7 @@ export const sk: Bundle = {
     passphrasePlaceholder: "zvoľte prístupovú frázu",
     revealTitle: "Zapíšte si svoju obnovovaciu frázu",
     revealBody:
-      "Ktokoľvek s týmito slovami ovláda horúce kľúče tohto obchodníka. PEP-DEX si neuchováva žiadnu kópiu — uložte ju offline. Ďalej potvrdíte niekoľko slov.",
+      "Ktokoľvek s týmito slovami ovláda horúce kľúče tohto obchodníka. {app} si neuchováva žiadnu kópiu — uložte ju offline. Ďalej potvrdíte niekoľko slov.",
     ackLabel: "Zapísal som si svoju obnovovaciu frázu.",
     // Multi-step onboarding (create/import -> secret -> confirm -> passphrase).
     chooseTitle: "Nastaviť {label}",
@@ -311,10 +304,10 @@ export const sk: Bundle = {
   status: {
     notConnectedTitle: "Nepripojené k enginu",
     disconnectedBody:
-      "PEP-DEX nedokáže dosiahnuť engine. Možno sa stále spúšťa, alebo sú pripojenia uzlov aktívneho obchodníka mimo prevádzky. Skúste znova alebo prepnite obchodníka cez výberník hore.",
-    openInSatchel: "Otvoriť toto v PEP-DEX",
+      "{app} nedokáže dosiahnuť engine. Možno sa stále spúšťa, alebo sú pripojenia uzlov aktívneho obchodníka mimo prevádzky. Skúste znova alebo prepnite obchodníka cez výberník hore.",
+    openInSatchel: "Otvoriť toto v {app}",
     noTauriBody:
-      "Toto je používateľské rozhranie PEP-DEX — na dosiahnutie enginu potrebuje most Tauri. Spustite desktopovú aplikáciu (cargo tauri dev) namiesto prehliadača.",
+      "Toto je používateľské rozhranie {app} — na dosiahnutie enginu potrebuje most Tauri. Spustite desktopovú aplikáciu (cargo tauri dev) namiesto prehliadača.",
   },
   settings: {
     title: "Nastavenia",
@@ -329,11 +322,11 @@ export const sk: Bundle = {
     themeDark: "Tmavá",
     themeLight: "Svetlá",
     themeSystem: "Systémová",
-    themeHint: "Vyberte, ako PEP-DEX vyzerá. Systémová sa riadi nastavením vášho OS.",
+    themeHint: "Vyberte, ako {app} vyzerá. Systémová sa riadi nastavením vášho OS.",
     language: "Jazyk",
     languageHint: "Ďalšie jazyky pribudnú, keď budú prispené preklady.",
     network: "Sieť",
-    boards: "Trhy",
+    boards: "Corkboards",
     boardsDesc:
       "Voliteľné samostatne hostované HTTP nástenky. Pridajte ktorékoľvek, ktorým dôverujete; nechajte prázdne, aby ste sa spoliehali na Nostr.",
     boardsNone: "Žiadne nakonfigurované",
@@ -365,7 +358,11 @@ export const sk: Bundle = {
     feeSaved: "Uložené",
     feeReset: "Obnoviť na predvolené",
     coins: "Mince a uzly",
-    coinsHint: "Pripojte každú mincu k svojmu vlastnému uzlu. Genesis sa skontroluje skôr, než sa čokoľvek uloží.",
+    coinsHint: "Pripojte každú mincu cez Electrum servery alebo svoj vlastný uzol. Genesis sa skontroluje skôr, než sa čokoľvek uloží.",
+    expert: "Možnosti pre pokročilých",
+    allCoins: "Zobraziť všetky mince",
+    allCoinsHint:
+      "{app} skrýva niektoré mince, ktoré swapový engine podporuje. Zapnite túto voľbu, aby ste mohli nastaviť a obchodovať aj s nimi. Sú tu menej otestované: začnite s malými sumami.",
     about: "O aplikácii",
     version: "Verzia {version}",
     updateUpToDate: "Aktuálne",
@@ -378,11 +375,11 @@ export const sk: Bundle = {
       "Id tejto inštalácie. Ak spúšťate rovnaký seed na viacerých strojoch, každý riadi vlastné swapy — ostatné sa v doku swapov zobrazujú len na čítanie ako „Iný stroj“ a tu ich môžete prevziať, ak sa niektorý zastaví. Používanie na viacerých strojoch je určené na prevzatie pri výpadku a obnovu, nie na obchodovanie z dvoch strojov naraz (zdieľajú jeden zostatok).",
     trustModel: "Kde žijú vaše kľúče",
     trustModelBody:
-      "Tajomstvá žijú v enginu, nikdy v PEP-DEX. Seed obchodníka sedí v dátovom priečinku enginu (šifrovaný alebo v čistom texte — podľa vašej voľby); PEP-DEX neukladá žiadny seed ani prístupovú frázu. Seed je horúci zámerne (iba tranzitné kľúče) — väčší výnos preposielajte do vlastnej studenej peňaženky.",
+      "Tajomstvá žijú v enginu, nikdy v {app}. Seed obchodníka sedí v dátovom priečinku enginu (šifrovaný alebo v čistom texte — podľa vašej voľby); {app} neukladá žiadny seed ani prístupovú frázu. Seed je horúci zámerne (iba tranzitné kľúče) — väčší výnos preposielajte do vlastnej studenej peňaženky.",
   },
   coins: {
     intro:
-      "Tvoje mince sa pripájajú automaticky cez verejné komunitné servery — nič sa nenastavuje. Každý server sa najprv overí, takže mince nikdy neskončia v nesprávnej sieti. Tu môžeš zmeniť server alebo použiť vlastný uzol.",
+      "Pripojte každú mincu cez verejné Electrum servery (žiadny uzol nie je potrebný; peňaženka žije na vašom Pact seede) alebo, ak to minca podporuje, cez svoj vlastný uzol a jeho peňaženku. Táto peňaženka financuje vaše swapové strany a prijíma výnos. Skôr než sa čokoľvek uloží, {app} skontroluje genesis blok, aby sa prostriedky nikdy nemohli poslať do nesprávneho reťazca. Pripojenia sa zdieľajú medzi všetkými vašimi obchodníkmi.",
     networkBadge: "Konfigurácia pre sieť {network}",
     needMerchant:
       "Najprv pripojte obchodníka — nastavenie mincí vyžaduje bežiaci engine. Použite výberník obchodníka vpravo hore.",
@@ -410,7 +407,7 @@ export const sk: Bundle = {
     // CoinSetup dialog.
     setupTitle: "Pripojiť {coin}",
     setupIntro:
-      "Nasmerujte PEP-DEX na svoj vlastný {sym} uzol. Nič sa neuloží, kým uzol neprejde kontrolou genesis bloku — vaše prostriedky sa kedykoľvek dotknú len skutočného reťazca {sym}.",
+      "Vyberte, ako sa {app} pripojí k {sym}. Nič sa neuloží, kým pripojenie neprejde kontrolou genesis bloku — vaše prostriedky sa dotknú len skutočného reťazca {sym}.",
     confirmationsLabel: "Potvrdení pred finalizáciou",
     confirmationsHint:
       "Ako hlboko musí byť financovanie alebo redeem na tomto reťazci, než na ňom swap zareaguje — bezpečnostná rezerva proti reorgu. Povolený rozsah {min}–{max}; nechajte prázdne pre odporúčanú predvolenú hodnotu ({default}), ktorá je zároveň maximom.",
@@ -455,7 +452,7 @@ export const sk: Bundle = {
     connRpcLocal: "RPC (lokálne)",
     connRpcRemote: "RPC (vzdialené)",
     connElectrumLocal: "Electrum (lokálne)",
-    connElectrumRemote: "Komunitné servery",
+    connElectrumRemote: "Electrum (vzdialené)",
     connRpcTip:
       "Táto minca komunikuje cez RPC s uzlom typu Bitcoin Core; swapy financuje peňaženka uzla.",
     connElectrumTip:
@@ -464,31 +461,43 @@ export const sk: Bundle = {
     switchHidesBody:
       "Vaša peňaženka pact seedu na tejto minci stále drží {balance} {sym}. Prepnutím na pripojenie k uzlu ju skryjete — mince zostávajú v bezpečí na vašom seede a znovu sa objavia, hneď ako sa prepnete späť na Electrum, ale dovtedy sa nezobrazia ani nebudú financovať swapy. Zvážte, či ich najprv niekam neposlať.",
     switchHidesConfirm: "Napriek tomu prepnúť",
-    // Template picker (a coins.toml coin the engine version doesn't support).
+    // Template picker (a coin pack the engine did not load).
     unsupportedByEngine: "Nepodporované",
     unsupportedByEngineTip:
-      "Táto minca je definovaná v coins.toml, ale nie je zabudovaná do tejto verzie enginu, takže sa s ňou nedá obchodovať.",
+      "Engine balík tejto mince nenačítal, takže sa s ňou nedá obchodovať. Po pridaní balíka mince reštartujte {app}; ak zostane nepodporovaná, balík je neplatný.",
+    // A coin from a pack the user dropped in (not shipped with the build).
+    unofficial: "Neoficiálna",
+    unofficialTip:
+      "Táto minca pochádza z balíka mince pridaného na tomto počítači, nie z balíka dodaného s {app}. Obchodujte s ňou len vtedy, ak dôverujete pôvodu balíka.",
+  },
+  errors: {
+    funds: "Na to nemáš dosť mincí (vrátane poplatkov).",
+    network: "Žiadne spojenie so serverom. Skontroluj internet a o chvíľu to skús znova.",
+    engine: "{app} sa ešte spúšťa. Chvíľu počkaj a skús to znova.",
+    passphrase: "Heslo nie je správne.",
+    address: "Táto adresa nie je pre túto mincu platná.",
+    tooSmall: "Suma je príliš malá.",
   },
   coinWizard: {
+    connectAll: "Pripojiť všetko cez Electrum",
+    connectAllHint: "Bez uzla: pripojí každú mincu, ktorá má verejné servery.",
+    connectAllFailed: "Nepodarilo sa pripojiť: {coins}",
     title: "Pripojte svoje mince",
     intro:
-      "Vyberte aspoň dve mince a každú nasmerujte na svoj vlastný uzol. Swap potrebuje dva reťazce, takže obchodovanie sa odomkne, keď sú pripojené a aktívne dva uzly. Mince môžete pridať alebo zmeniť neskôr v Nastaveniach.",
+      "Vyberte aspoň dve mince a každú pripojte cez Electrum servery (žiadny uzol nie je potrebný) alebo svoj vlastný uzol. Swap potrebuje dva reťazce, takže obchodovanie sa odomkne, keď sú pripojené a aktívne dve mince. Mince môžete pridať alebo zmeniť neskôr v Nastaveniach.",
     progress: "Pripojených {count} z {min} mincí",
     continue: "Pokračovať",
     live: "Aktívne",
-    nodeDown: "Uzol mimo prevádzky",
+    nodeDown: "Nepripojené",
   },
   wallets: {
-    // pep-dex: plain-language additions.
-    qrAlt: "QR kód adresy",
-    copyAddress: "Kopírovať adresu",
     degraded: "obmedzené",
     degradedWalletTip: "Server peňaženky je nedostupný — zostatok môže byť zastaraný a odosielanie prechádza na záložné servery.",
     degradedViewsTip: "{down} z {total} Electrum serverov je nedostupných — kryjú ich záložné servery.",
     intro:
-      "Tvoje mince na výmenu. Kľúče máš len ty — PEP-DEX nikdy tvoje mince neuchováva.",
+      "Toto sú vaše vlastné peňaženky, na vašom Pact seede alebo vo vašom vlastnom uzle (tie, ktoré engine používa na financovanie swapov a prijímanie výnosu) — vaše kľúče, váš stroj. {app} nikdy nedrží vaše mince.",
     hotSeedNudge:
-      "Drž tu len to, čo chceš vymeniť. Na úspory používaj vlastnú peňaženku.",
+      "Toto je míňacia peňaženka na horúcom seede, nie trezor — väčšie zostatky preposielajte do vlastnej studenej/jadrovej peňaženky.",
     notConnected: "Nepripojené",
     notConnectedBody: "Najprv pripojte obchodníka — zobrazenie peňaženky vyžaduje bežiaci engine.",
     noCoins: "Zatiaľ žiadne nastavené mince",
@@ -516,6 +525,8 @@ export const sk: Bundle = {
       "Čerstvá adresa z vašej peňaženky pact seedu. Mince sem poslané sa po potvrdení objavia v zostatku.",
     receiveIntroRpc:
       "Čerstvá adresa z peňaženky vášho uzla. Mince sem poslané sa po potvrdení objavia v zostatku.",
+    qrAlt: "QR kód adresy",
+    copyAddress: "Kopírovať adresu",
     receiveFreshNote:
       "Pri každom otvorení tohto dialógu dostanete čerstvú adresu. Staré adresy fungujú ďalej — čerstvé sú len lepšie pre súkromie.",
     sendTitle: "Odoslať {sym}",
@@ -570,17 +581,17 @@ export const sk: Bundle = {
     bumpConfirm: "Zvýšiť poplatok",
   },
   corkboard: {
-    noBoardTitle: "Žiadny pripojený Trh",
+    noBoardTitle: "Žiadny pripojený Corkboard",
     noBoardBody:
-      "Trh je zdieľaná nástenka, na ktorú makeri pripínajú ponuky. Nikdy nepáruje obchody ani nedrží mince — nasmerujte PEP-DEX na ten, ktorému dôverujete, aby ste prehliadali a zverejňovali.",
+      "Corkboard je zdieľaná nástenka, na ktorú makeri pripínajú ponuky. Nikdy nepáruje obchody ani nedrží mince — nasmerujte {app} na ten, ktorému dôverujete, aby ste prehliadali a zverejňovali.",
     noPairs: "Žiadne dostupné páry",
-    board: "Trh",
+    board: "Corkboard",
     boardSettings: "Konfigurovať v Nastaveniach",
     filterAll: "Všetky",
     filterMine: "Moje",
     allPairs: "Všetky páry",
     wireMismatchTip:
-      "Túto ponuku zverejnila nekompatibilná verzia PEP-DEXu — jeden z vás musí aktualizovať, kým budete môcť obchodovať.",
+      "Túto ponuku zverejnila nekompatibilná verzia {app}u — jeden z vás musí aktualizovať, kým budete môcť obchodovať.",
     allPairsTip:
       "Prehliadajte všetky páry na nástenke vrátane mincí, ktoré ste si nenastavili — tie ponuky sú iba na zobrazenie, kým mincu nepripojíte.",
     noOffers: "Žiadne ponuky, ktoré môžete práve teraz prijať",
@@ -591,7 +602,7 @@ export const sk: Bundle = {
     offerStagedTip:
       "Zverejnené z tohto zariadenia a čaká na potvrdenie späť z relay. Je inzerované; aktívnym sa stane, keď ho relay zopakuje.",
     take: "Prijať ponuku",
-    legDown: "Uzol jednej mince z tohto páru je mimo prevádzky — spustite ho (alebo skontrolujte Nastavenia → Mince) pred prijatím.",
+    legDown: "Jedna minca z tohto páru nie je pripojená — skontrolujte ju v Nastavenia → Mince pred prijatím.",
     withdraw: "Stiahnuť",
     withdrawTip: "Stiahnite okamžite — ponuka nikdy nezamyká prostriedky",
     safetyRefund: "bezpečnostné vrátenie",
@@ -661,10 +672,10 @@ export const sk: Bundle = {
     maker: "Maker",
     taker: "Taker",
     title: "Swapy",
-    hint: "Vaša úplná účtovná kniha — prebiehajúce swapy hore, dokončené obchody dole. Na aktívne swapy môžete reagovať aj z Trh.",
+    hint: "Vaša úplná účtovná kniha — prebiehajúce swapy hore, dokončené obchody dole. Na aktívne swapy môžete reagovať aj z Corkboard.",
     activeTitle: "Prebieha",
     historyTitle: "História",
-    none: "Zatiaľ žiadne swapy — prijmite ponuku na Trh.",
+    none: "Zatiaľ žiadne swapy — prijmite ponuku na Corkboard.",
     // Active-swaps dock action buttons + the refund-time label.
     cancel: "zrušiť",
     dump: "vypísať logy",
@@ -676,8 +687,8 @@ export const sk: Bundle = {
     cancelTitle: "Zrušiť tento swap?",
     cancelConfirm: "Zrušiť swap",
     cancelKeep: "Ponechať ho",
-    // Abort reason recorded on the swap when cancelled from PEP-DEX.
-    cancelReason: "zrušené v PEP-DEX",
+    // Abort reason recorded on the swap when cancelled from Satchel.
+    cancelReason: "zrušené v {app}",
     cancelBody:
       "Toto opúšťa swap skôr, než ste podfinancovali. Nič z vášho nie je ešte zamknuté, takže nič nestratíte — ponuka sa len nedokončí.",
     foreignGroup: "Iný stroj · {machine}",
@@ -716,16 +727,15 @@ export const sk: Bundle = {
     },
   },
   fees: {
-    // pep-dex: plain-language additions.
-    total: "Poplatky spolu: asi {give} + {get}",
-    details: "Zobraziť podrobnosti",
-    hideDetails: "Skryť podrobnosti",
     title: "Náhľad sieťových nákladov",
     estimated: "odhadované",
     provisionalNote: "Tento build pactd zatiaľ nesprístupňuje odhad poplatkov.",
     summary: "Swap sú 2 on-chain transakcie, za ktoré platíte: financovanie na dávajúcom reťazci, redeem na prijímajúcom reťazci.",
     fallbackTip: "Uzol bol nedostupný, takže sa použila konzervatívna predvolená sadzba poplatku — berte to ako odhad.",
     ifItStalls: "(ak sa zasekne)",
+    total: "Poplatky spolu: asi {give} + {get}",
+    details: "Zobraziť podrobnosti",
+    hideDetails: "Skryť podrobnosti",
   },
   funds: {
     checking: "Kontrola prostriedkov…",
@@ -757,7 +767,7 @@ export const sk: Bundle = {
     expand: "Rozbaliť log",
     // Activity-log lines emitted by the frontend. `{err}` carries a raw engine
     // message (itself not translated — it comes from pactd over the wire).
-    noTauri: "nebeží vnútri PEP-DEX — toto rozhranie potrebuje most Tauri",
+    noTauri: "nebeží vnútri {app} — toto rozhranie potrebuje most Tauri",
     startupError: "spustenie: {err}",
     notConnected: "nepripojené: {err}",
     connected: "pripojené k pactd {version}",
@@ -837,19 +847,6 @@ export const sk: Bundle = {
     aborted: "Zrušené skôr, než sa pohli akékoľvek peniaze.",
   },
   progress: {
-    // pep-dex: plain-language additions.
-    step: "Krok {n} zo 4",
-    step1: "Partner nájdený — výmena sa pripravuje",
-    step2: "Tvoje mince sa bezpečne uzamykajú",
-    step3: "Obe strany uzamknuté — dokončuje sa",
-    step4: "Takmer hotovo — tvoje mince prichádzajú",
-    eta: "zostáva asi {min} min",
-    calm: "Nemusíš nič robiť — nechaj PEP-DEX otvorený. Ak sa výmena nepodarí, mince sa ti vrátia automaticky.",
-    offTip: "Ak sa počítač vypne, tvoje mince zostanú v bezpečí. Zapni ho a znova otvor PEP-DEX — výmena pokračuje. Ak ju nemožno dokončiť, mince sa ti po uplynutí bezpečnostnej doby vrátia automaticky.",
-    state: {
-      refunded: "Vrátené",
-      aborted: "Zrušené",
-    },
     awaitingLock: "Čakanie na ich uzamknutie",
     awaitingOurLock: "Čakanie na vaše uzamknutie",
     awaitingClaim: "Čakanie na ich nárok",
@@ -865,7 +862,7 @@ export const sk: Bundle = {
     tab: "Upozornenia",
     section: "Upozornenia na pracovnej ploche",
     intro:
-      "Swapy chvíľu trvajú a bežia samy — dostaňte systémové upozornenie, keď niektorý dosiahne míľnik, kým je PEP-DEX na pozadí. Kým sa na okno pozeráte, nič sa nespustí.",
+      "Swapy chvíľu trvajú a bežia samy — dostaňte systémové upozornenie, keď niektorý dosiahne míľnik, kým je {app} na pozadí. Kým sa na okno pozeráte, nič sa nespustí.",
     master: "Povoliť upozornenia",
     masterHint: "Hlavný prepínač — zapne alebo vypne všetky upozornenia nižšie.",
     evStarted: "Swap spustený",
@@ -881,22 +878,22 @@ export const sk: Bundle = {
     evReorgHint:
       "Reorganizácia reťazca sa dotkla swapu, v ktorom ste — prebieha opätovná kontrola.",
     test: "Poslať testovacie upozornenie",
-    testTitle: "PEP-DEX",
+    testTitle: "{app}",
     testBody: "Upozornenia fungujú.",
     denied:
-      "OS blokuje upozornenia — povoľte PEP-DEX v systémových nastaveniach upozornení.",
+      "OS blokuje upozornenia — povoľte {app} v systémových nastaveniach upozornení.",
     testSent:
-      "Odovzdané OS. Ak sa žiadne upozornenie nezobrazilo: vývojové (nezabalené) zostavenia bývajú často potlačené — Windows spoľahlivo zobrazuje upozornenia len pre nainštalované aplikácie. Nainštalovaný PEP-DEX upozorňuje normálne; skontrolujte aj režim Nerušiť / nastavenia upozornení.",
+      "Odovzdané OS. Ak sa žiadne upozornenie nezobrazilo: vývojové (nezabalené) zostavenia bývajú často potlačené — Windows spoľahlivo zobrazuje upozornenia len pre nainštalované aplikácie. Nainštalovaný {app} upozorňuje normálne; skontrolujte aj režim Nerušiť / nastavenia upozornení.",
     titleStarted: "Swap spustený",
     titleLocks: "Aktualizácia swapu",
     titleCompleted: "Swap dokončený",
     titleFailed: "Swap nedokončený",
     titleReorg: "Varovanie pred reorganizáciou",
     reorgBody: "{coin}: zistená reorganizácia reťazca — potvrdenia sa opätovne kontrolujú.",
-    trayNone: "PEP-DEX — žiadne prebiehajúce swapy",
-    trayOne: "PEP-DEX — 1 prebiehajúci swap",
-    trayMany: "PEP-DEX — {count} prebiehajúcich swapov",
-    trayOpen: "Otvoriť PEP-DEX",
+    trayNone: "{app} — žiadne prebiehajúce swapy",
+    trayOne: "{app} — 1 prebiehajúci swap",
+    trayMany: "{app} — {count} prebiehajúcich swapov",
+    trayOpen: "Otvoriť {app}",
     trayQuit: "Ukončiť",
   },
   exit: {
@@ -908,7 +905,7 @@ export const sk: Bundle = {
     liveBodyMany:
       "{count} swapov prebieha. Riadia sa on-chain timelockmi — engine musí bežať ďalej, aby pred termínom vykonal redeem alebo vrátenie.",
     keepRunningExplain:
-      "Zatvorenie okna ponechá engine bežať na pozadí, takže swap dokončí bez rozhrania. PEP-DEX môžete kedykoľvek znova otvoriť a skontrolovať ho.",
+      "Zatvorenie okna ponechá engine bežať na pozadí, takže swap dokončí bez rozhrania. {app} môžete kedykoľvek znova otvoriť a skontrolovať ho.",
     forceQuitWarn: "Vynútené ukončenie teraz zastaví engine a môže spôsobiť stratu prostriedkov.",
     // {word} is the confirm word below; a translation may localize both together.
     typeToConfirm: "Ak chcete napriek tomu vynútene ukončiť, napíšte nižšie {word}.",
@@ -919,38 +916,29 @@ export const sk: Bundle = {
     forceQuit: "Vynútene ukončiť",
     offersTitle: "Máte zverejnené ponuky",
     offersBodyOne:
-      "1 vaša ponuka je stále na Trh. Ponuky nič nezamykajú, ale jej ponechaním môžu protistrany stále prijať, kým je PEP-DEX zatvorený — engine prijatie obslúži.",
+      "1 vaša ponuka je stále na Corkboard. Ponuky nič nezamykajú, ale jej ponechaním môžu protistrany stále prijať, kým je {app} zatvorený — engine prijatie obslúži.",
     offersBodyMany:
-      "{count} vašich ponúk je stále na Trh. Ponuky nič nezamykajú, ale ich ponechaním môžu protistrany stále prijať, kým je PEP-DEX zatvorený — engine prijatia obslúži.",
+      "{count} vašich ponúk je stále na Corkboard. Ponuky nič nezamykajú, ale ich ponechaním môžu protistrany stále prijať, kým je {app} zatvorený — engine prijatia obslúži.",
     withdrawExit: "Stiahnuť všetky a ukončiť",
     handoffFailed:
-      "Engine sa nepodarilo odovzdať na beh na pozadí: {err}. PEP-DEX zostáva otvorený a engine ďalej stráži vaše swapy — odstráňte problém a skúste to znova.",
+      "Engine sa nepodarilo odovzdať na beh na pozadí: {err}. {app} zostáva otvorený a engine ďalej stráži vaše swapy — odstráňte problém a skúste to znova.",
   },
   unlock: {
     title: "Odomknúť obchodníka",
     body:
-      "Seed tohto obchodníka je šifrovaný. Zadajte jeho prístupovú frázu na odomknutie pre túto reláciu — PEP-DEX ju drží iba v pamäti a pri ukončení ju zabudne.",
+      "Seed tohto obchodníka je šifrovaný. Zadajte jeho prístupovú frázu na odomknutie pre túto reláciu — {app} ju drží iba v pamäti a pri ukončení ju zabudne.",
     switchMerchant: "Prepnúť obchodníka",
     unlock: "Odomknúť",
   },
   fx: {
-    cashrate: "Môj kurz ({sym})",
+    cashrate: "Cashrate ({sym})",
     cashrateTip:
-      "Koľko je pre vás 1 {sym} vo vašich vlastných peniazoch — EUR, USD, RMB, v čomkoľvek, v čom uvažujete. Každý údaj ~Cash sa odvodzuje z vašich kurzov, zapamätaných pre každú mincu. Len na zobrazenie — PEP-DEX nikdy nesťahuje ceny.",
+      "Koľko je pre vás 1 {sym} vo vašich vlastných peniazoch — EUR, USD, RMB, v čomkoľvek, v čom uvažujete. Každý údaj ~Cash sa odvodzuje z vašich kurzov, zapamätaných pre každú mincu. Len na zobrazenie — {app} nikdy nesťahuje ceny.",
     cashrateNoContext:
-      "Tu je zošednuté — kurz sa viaže na pár, na ktorý sa práve pozeráte. Otvorte Trh alebo formulár ponuky a nastavte kurz pre mincu, v ktorej sa pár kótuje.",
+      "Tu je zošednuté — kurz sa viaže na pár, na ktorý sa práve pozeráte. Otvorte Corkboard alebo formulár ponuky a nastavte kurz pre mincu, v ktorej sa pár kótuje.",
     cashUnit: "~Cash",
     refTip:
-      "Podľa vášho vlastného kurzu — vaša referencia, nie trhová cena. Obe strany ponuky majú pri jej vlastnej cene rovnakú hodnotu. Kurzy nastavíte cez čip v hlavičke.",
-  },
-  // pep-dex: plain-language error explanations (technical detail follows in brackets).
-  errors: {
-    funds: "Na to nemáš dosť mincí (vrátane poplatkov).",
-    network: "Žiadne spojenie so serverom. Skontroluj internet a o chvíľu to skús znova.",
-    engine: "PEP-DEX sa ešte spúšťa. Chvíľu počkaj a skús to znova.",
-    passphrase: "Heslo nie je správne.",
-    address: "Táto adresa nie je pre túto mincu platná.",
-    tooSmall: "Suma je príliš malá.",
+      "Podľa vášho vlastného Cashrate — vaša referencia, nie trhová cena. Obe strany ponuky majú pri jej vlastnej cene rovnakú hodnotu. Kurzy nastavíte cez čip v hlavičke.",
   },
   common: {
     cancel: "Zrušiť",

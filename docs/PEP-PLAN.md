@@ -1,3 +1,5 @@
+> **Historisch.** Dieser Plan beschreibt den eigenen Fork bis 0.1.0. Seit 1.1.0 baut PEP-DEX auf Satchel auf und ändert nur die Marke, siehe [BUILDING.md](BUILDING.md). Genannte Ordner wie `vendor/btcx` und `tools/pep-regtest` gibt es nur noch in der Git-Historie.
+
 # pep-dex – Plan für Pepecoin-Swaps
 
 Stand: 18.12.2026

@@ -1,6 +1,6 @@
 //! The pact-htlc-v1 witness script and its output — spec §5.
 //!
-//! pep-dex: the same script can be wrapped either as P2WSH (SegWit chains,
+//! The same script can be wrapped either as P2WSH (SegWit chains,
 //! upstream behaviour) or as classic P2SH (chains without SegWit such as
 //! Pepecoin and Dogecoin). The script itself never changes; see [`HtlcWrap`].
 //!
@@ -21,7 +21,7 @@ use anyhow::{bail, Result};
 use bitcoin::hashes::{hash160, sha256, Hash};
 use bitcoin::opcodes::all::{
     OP_CHECKSIG, OP_CLTV, OP_DROP, OP_DUP, OP_ELSE, OP_ENDIF, OP_EQUALVERIFY, OP_HASH160, OP_IF,
-    OP_PUSHBYTES_0, OP_PUSHNUM_1, OP_PUSHNUM_16, OP_SHA256, OP_SIZE,
+    OP_PUSHBYTES_0, OP_PUSHNUM_1, OP_PUSHNUM_16, OP_PUSHNUM_NEG1, OP_SHA256, OP_SIZE,
 };
 use bitcoin::script::{Builder, Instruction, PushBytesBuf};
 use bitcoin::secp256k1::PublicKey;
@@ -34,7 +34,7 @@ pub const MIN_TIME_LOCKTIME: u32 = 500_000_000;
 
 /// How the (unchanged) v1 script is wrapped into an output.
 ///
-/// pep-dex: Pepecoin and Dogecoin have no SegWit, so their leg of a swap
+/// Pepecoin and Dogecoin have no SegWit, so their leg of a swap
 /// uses classic P2SH. The witness script, the spend items and their order
 /// are identical in both wraps; only where they live differs (witness vs.
 /// scriptSig) and which sighash signs them (BIP143 vs. legacy).
@@ -55,9 +55,9 @@ pub struct Htlc {
     pub refund_pubkey: PublicKey,
     /// Absolute Unix-time locktime `T` (CLTV, evaluated against BIP113 MTP).
     pub locktime: u32,
-    /// Output wrap of this leg (pep-dex). [`Htlc::new`] defaults to P2WSH.
+    /// Output wrap of this leg. [`Htlc::new`] defaults to P2WSH.
     pub wrap: HtlcWrap,
-    /// Chain dust floor for this leg's spends (pep-dex, sat; 0 = Bitcoin
+    /// Chain dust floor for this leg's spends (sat; 0 = Bitcoin
     /// Core's per-script rule only). See `ChainParams::dust_floor_sat`.
     pub min_output_sat: u64,
 }
@@ -84,19 +84,19 @@ impl Htlc {
         })
     }
 
-    /// The same HTLC with another output wrap (pep-dex).
+    /// The same HTLC with another output wrap.
     pub fn with_wrap(mut self, wrap: HtlcWrap) -> Self {
         self.wrap = wrap;
         self
     }
 
-    /// The same HTLC with the chain's dust floor for its spends (pep-dex).
+    /// The same HTLC with the chain's dust floor for its spends.
     pub fn with_min_output(mut self, min_output_sat: u64) -> Self {
         self.min_output_sat = min_output_sat;
         self
     }
 
-    /// Worst-case vsize of this leg's 1-in/1-out redeem (pep-dex): the
+    /// Worst-case vsize of this leg's 1-in/1-out redeem: the
     /// upstream P2WSH figure, or the legacy P2SH size.
     pub fn redeem_vsize(&self) -> u64 {
         match self.wrap {
@@ -105,7 +105,7 @@ impl Htlc {
         }
     }
 
-    /// Worst-case vsize of this leg's 1-in/1-out refund (pep-dex).
+    /// Worst-case vsize of this leg's 1-in/1-out refund.
     pub fn refund_vsize(&self) -> u64 {
         match self.wrap {
             HtlcWrap::P2wsh => crate::swap::REFUND_TX_VSIZE,
@@ -161,7 +161,7 @@ impl Htlc {
     }
 }
 
-/// Encode spend items as a push-only scriptSig (pep-dex, P2SH legs). Items
+/// Encode spend items as a push-only scriptSig (P2SH legs). Items
 /// use the witness conventions — an empty item selects OP_ELSE, `[0x01]`
 /// selects OP_IF — and are pushed minimally (empty -> OP_0, a single byte
 /// 1..=16 -> OP_1..OP_16), so the result passes the SCRIPT_VERIFY_MINIMALDATA
@@ -178,7 +178,7 @@ pub fn script_sig_from_items(items: &[Vec<u8>]) -> Result<ScriptBuf> {
     Ok(b.into_script())
 }
 
-/// The spend items of an input in witness form (pep-dex). A SegWit input
+/// The spend items of an input in witness form. A SegWit input
 /// yields its witness; a legacy input yields its scriptSig pushes, with
 /// OP_0 mapped to an empty item and OP_1..OP_16 to the single byte `n` —
 /// exactly the shape a P2WSH spend would carry. Returns `None` when the
@@ -200,6 +200,11 @@ pub fn script_sig_items(script_sig: &Script) -> Option<Vec<Vec<u8>>> {
                 let code = op.to_u8();
                 if (OP_PUSHNUM_1.to_u8()..=OP_PUSHNUM_16.to_u8()).contains(&code) {
                     out.push(vec![code - OP_PUSHNUM_1.to_u8() + 1]);
+                } else if code == OP_PUSHNUM_NEG1.to_u8() {
+                    // The one other opcode a P2SH scriptSig may hold
+                    // (consensus demands push-only): the number -1, which is
+                    // as truthy a branch selector as OP_1.
+                    out.push(vec![0x81]);
                 } else {
                     return None;
                 }
@@ -209,9 +214,26 @@ pub fn script_sig_items(script_sig: &Script) -> Option<Vec<Vec<u8>>> {
     Some(out)
 }
 
-/// [`extract_preimage`] over any input, SegWit or legacy (pep-dex).
+/// The items of a spend for the purpose of FINDING THE SECRET in it: the
+/// structured items when the input parses, otherwise every 32-byte window of
+/// its scriptSig. Learning the secret must never depend on the counterparty
+/// (or anyone who can rewrite an unsigned scriptSig) shaping the claim the
+/// way we would: every candidate is checked against `H` anyway. Not for
+/// judging what kind of spend it is — use [`spend_items`] for that.
+pub fn spend_items_lossy(input: &TxIn) -> Vec<Vec<u8>> {
+    spend_items(input).unwrap_or_else(|| {
+        input
+            .script_sig
+            .as_bytes()
+            .windows(32)
+            .map(|w| w.to_vec())
+            .collect()
+    })
+}
+
+/// [`extract_preimage`] over any input, SegWit or legacy.
 pub fn extract_preimage_from_input(input: &TxIn, hash_h: &[u8; 32]) -> Option<[u8; 32]> {
-    extract_preimage(&spend_items(input)?, hash_h)
+    extract_preimage(&spend_items_lossy(input), hash_h)
 }
 
 /// Extract the swap preimage from the witness of a transaction input that
@@ -233,6 +255,56 @@ pub fn extract_preimage(witness_items: &[Vec<u8>], hash_h: &[u8; 32]) -> Option<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Learning the secret must not depend on how the claimer shaped the
+    /// scriptSig. `OP_1NEGATE` is a standard, truthy branch selector that
+    /// anyone can swap in for `OP_1` (the scriptSig is not signed); and
+    /// whatever else a scriptSig holds, a 32-byte value hashing to `H` in
+    /// it is the secret.
+    #[test]
+    fn preimage_is_found_in_any_script_sig_shape() {
+        use bitcoin::blockdata::script::Builder;
+        use bitcoin::opcodes::all::{OP_NOP, OP_PUSHNUM_NEG1};
+        let secret = [7u8; 32];
+        let hash = sha256::Hash::hash(&secret).to_byte_array();
+        let input = |script_sig: ScriptBuf| TxIn {
+            script_sig,
+            ..TxIn::default()
+        };
+        let claim = |selector: bitcoin::Opcode| {
+            Builder::new()
+                .push_slice([0x30u8; 71])
+                .push_slice([2u8; 33])
+                .push_slice(secret)
+                .push_opcode(selector)
+                .push_slice([0xaau8; 70])
+                .into_script()
+        };
+
+        let ours = input(claim(OP_PUSHNUM_1));
+        assert_eq!(spend_items(&ours).unwrap()[3], vec![1]);
+        assert_eq!(extract_preimage_from_input(&ours, &hash), Some(secret));
+
+        let neg1 = input(claim(OP_PUSHNUM_NEG1));
+        let items = spend_items(&neg1).expect("OP_1NEGATE is a push");
+        assert_eq!(items.len(), 5);
+        assert_eq!(items[3], vec![0x81]);
+        assert_eq!(extract_preimage_from_input(&neg1, &hash), Some(secret));
+
+        // Not push-only: no structured items (so never judged authentic),
+        // yet the secret is still found.
+        let odd = input(claim(OP_NOP));
+        assert!(spend_items(&odd).is_none());
+        assert_eq!(extract_preimage_from_input(&odd, &hash), Some(secret));
+        // A truncated trailing push defeats the parser, not the search.
+        let mut raw = claim(OP_PUSHNUM_1).into_bytes();
+        raw.extend_from_slice(&[0x4c, 0xff, 0x01]);
+        let broken = input(ScriptBuf::from_bytes(raw));
+        assert!(spend_items(&broken).is_none());
+        assert_eq!(extract_preimage_from_input(&broken, &hash), Some(secret));
+        // And nothing is found where the secret is not.
+        assert_eq!(extract_preimage_from_input(&ours, &[0u8; 32]), None);
+    }
     use bitcoin::hashes::{sha256, Hash};
     use std::str::FromStr;
 
@@ -299,7 +371,7 @@ mod tests {
         let witness_bad = vec![vec![0x22u8; 32]];
         assert_eq!(extract_preimage(&witness_bad, &hash_h), None);
     }
-    // ---- pep-dex: P2SH wrap ------------------------------------------------
+    // ---- P2SH wrap ------------------------------------------------
 
     #[test]
     fn p2sh_wrap_script_pubkey_and_address() {

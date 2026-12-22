@@ -1,3 +1,4 @@
+import { BRAND } from "../brand";
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import { en } from "./en";
 import { bg } from "./bg";
@@ -117,9 +118,25 @@ function lookup(bundle: unknown, key: string): string | undefined {
   return typeof cur === "string" ? cur : undefined;
 }
 
+// A brand's own wording wins over the standard text of the same language
+// (brands/<name>/wording/<language>.json, see brands/README.md). The order is:
+// brand wording in the active language, standard text in that language, brand
+// wording in English, standard English.
+function text(lang: string, key: string): string | undefined {
+  return (
+    BRAND.wording[lang]?.[key] ??
+    lookup(BUNDLES[lang], key) ??
+    BRAND.wording.en?.[key] ??
+    lookup(en, key)
+  );
+}
+
+// `{app}` is always the brand's product name (brands/<name>/brand.json), so
+// no bundle spells the name out; every other placeholder comes from `vars`.
 function fill(s: string, vars?: Record<string, string | number>): string {
-  if (!vars) return s;
-  return s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+  return s.replace(/\{(\w+)\}/g, (m, k) =>
+    vars && k in vars ? String(vars[k]) : k === "app" ? BRAND.name : m,
+  );
 }
 
 export type Translate = (key: string, vars?: Record<string, string | number>) => string;
@@ -132,29 +149,11 @@ interface I18nCtx {
 
 const Ctx = createContext<I18nCtx | null>(null);
 
-/** pep-dex: the best shipped bundle for the system's language list (e.g.
- *  "de-AT" → "de-de", "pt-BR" → "pt-br", "zh-CN" → "zh-cn"); English if none
- *  matches. Used while the user hasn't picked a language ("" = automatic). */
-export function systemLanguage(list: readonly string[] = typeof navigator !== "undefined" ? navigator.languages ?? [navigator.language] : []): string {
-  const codes = Object.keys(BUNDLES);
-  for (const raw of list) {
-    const tag = (raw || "").toLowerCase();
-    if (!tag) continue;
-    if (codes.includes(tag)) return tag;
-    const base = tag.split("-")[0];
-    if (base === "zh") return "zh-cn";
-    const hit = codes.find((c) => c === base || c.split("-")[0] === base);
-    if (hit) return hit;
-  }
-  return "en";
-}
-
 export function I18nProvider({ children }: { children: ReactNode }) {
   const { prefs, update } = usePrefs();
   // The active language is the persisted pref, validated against shipped
   // bundles (an unknown/dropped language falls back to English).
-  // pep-dex: no choice yet ("" — a fresh install) follows the system language.
-  const lang = prefs.language in BUNDLES ? prefs.language : systemLanguage();
+  const lang = prefs.language in BUNDLES ? prefs.language : "en";
 
   const setLang = useCallback(
     (code: string) => {
@@ -166,7 +165,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback<Translate>(
     (key, vars) => {
-      const hit = lookup(BUNDLES[lang], key) ?? lookup(en, key);
+      const hit = text(lang, key);
       return hit === undefined ? key : fill(hit, vars);
     },
     [lang],
@@ -190,7 +189,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 // `useT()` (it subscribes them to re-render on a language switch); reach for
 // `tr()` only from plain functions outside the React tree.
 let _active: Translate = (key, vars) => {
-  const hit = lookup(en, key);
+  const hit = text("en", key);
   return hit === undefined ? key : fill(hit, vars);
 };
 

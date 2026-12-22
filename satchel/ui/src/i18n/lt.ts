@@ -3,7 +3,7 @@ import type { Bundle } from "./en";
 
 export const lt: Bundle = {
   app: {
-    name: "PEP-DEX",
+    name: "{app}",
   },
   // In-app update notifications (sidebar version badge + dialog).
   update: {
@@ -21,11 +21,11 @@ export const lt: Bundle = {
   // Risk disclaimer (first-run welcome + Settings → About).
   disclaimer: {
     title: "Savarankiška saugykla — jūsų raktai, jūsų atsakomybė",
-    body: "PEP-DEX atlieka nekustodinius atominius mainus: tik jūs valdote savo raktus, o prekiautojo sėkla laiko karštuosius tranzito raktus, kol mainai vyksta. Mainų protokolai (v1 HTLC ir v2 Taproot/MuSig2) yra peržiūrėti ir veikia mainnet tinkle. Pateikiama pagal MIT licenciją tokia, kokia yra, be jokios garantijos — pasidarykite atsarginę atkūrimo frazės kopiją ir naudokitės savo rizika.",
+    body: "{app} atlieka nekustodinius atominius mainus: tik jūs valdote savo raktus, o prekiautojo sėkla laiko karštuosius tranzito raktus, kol mainai vyksta. Mainų protokolai (v1 HTLC ir v2 Taproot/MuSig2) yra peržiūrėti ir veikia mainnet tinkle. Pateikiama pagal MIT licenciją tokia, kokia yra, be jokios garantijos — pasidarykite atsarginę atkūrimo frazės kopiją ir naudokitės savo rizika.",
   },
   nav: {
     public: "Vieša",
-    corkboard: "Turgus",
+    corkboard: "Corkboard",
     postOffer: "Skelbti pasiūlymą",
     private: "Privatu",
     privateCreate: "Sukurti lapelį",
@@ -39,16 +39,9 @@ export const lt: Bundle = {
     coins: "Monetos",
   },
   makeOffer: {
-    // pep-dex: plain-language additions.
-    totalSell: "Nori iš viso ({sym})",
-    totalBuy: "Moki iš viso ({sym})",
-    unitMode: "Įvesti kainą už monetą",
-    totalMode: "Įvesti bendrą sumą",
-    advanced: "Išplėstiniai nustatymai",
-    advancedHide: "Slėpti išplėstinius nustatymus",
     title: "Skelbti pasiūlymą",
     intro:
-      "Paskelbkite pasirašytą pasiūlymą Turgus lentoje. Niekas neužrakinama — tai tik skelbimas; galite atšaukti bet kada, o mainai prasideda tik tada, kai kas nors juos priima ir abi pusės finansuoja.",
+      "Paskelbkite pasirašytą pasiūlymą Corkboard lentoje. Niekas neužrakinama — tai tik skelbimas; galite atšaukti bet kada, o mainai prasideda tik tada, kai kas nors juos priima ir abi pusės finansuoja.",
     give: "Jūs duodate",
     want: "Jūs gaunate",
     // Canonical pair + direction: pick the pair, choose Sell/Buy the base, enter
@@ -66,7 +59,7 @@ export const lt: Bundle = {
     balance: "Likutis: {amt} {sym}",
     balanceLoading: "Likutis: …",
     noCoins: "Monetų nesukonfigūruota",
-    legDown: "Vienos iš šių monetų mazgas neveikia — paleiskite jį (arba patikrinkite Nustatymai → Monetos) prieš skelbdami.",
+    legDown: "Viena iš šių monetų neprijungta — patikrinkite ją skiltyje Nustatymai → Monetos prieš skelbdami.",
     // Swap-protocol pin (only offered when a pair+network supports more than
     // one). v2 label reuses coins.protoPrivate ("Private (Taproot)").
     protocol: "Mainų tipas",
@@ -94,12 +87,12 @@ export const lt: Bundle = {
     validForMins: "{mins} min.",
     validForHint:
       "Kiek laiko pasiūlymas išlieka skelbimuose. Kol esate prisijungę, jis automatiškai atnaujinamas; po to baigia galioti. Uždarius programą jis pašalinamas.",
-    note: "Fiksuoto dydžio pasiūlymas — niekas neužrakinama, kol kas nors jo nepriima. Sumos yra grandinėje; tinklo mokesčius mokate papildomai, o Turgus nieko neima. Laiko užraktas — tai automatinio grąžinimo langas, jei mainai užstringa.",
+    note: "Fiksuoto dydžio pasiūlymas — niekas neužrakinama, kol kas nors jo nepriima. Sumos yra grandinėje; tinklo mokesčius mokate papildomai, o Corkboard nieko neima. Laiko užraktas — tai automatinio grąžinimo langas, jei mainai užstringa.",
     post: "Skelbti pasiūlymą",
     makeSlip: "Sukurti lapelį",
     slipTitle: "Jūsų privataus pasiūlymo lapelis",
     slipExplainer:
-      "Nusiųskite tai savo draugui. Jis įklijuoja į PEP-DEX, kad priimtų. Niekas neužrakinama; galioja iki {ttl}.",
+      "Nusiųskite tai savo draugui. Jis įklijuoja į {app}, kad priimtų. Niekas neužrakinama; galioja iki {ttl}.",
     copy: "Kopijuoti",
     copied: "Nukopijuota",
     makeAnother: "Sukurti kitą",
@@ -186,9 +179,9 @@ export const lt: Bundle = {
     intro:
       "Prekiautojas — tai viena prekybos tapatybė su savo sėkla ir mainų istorija. Prekiaujant per kitą prekiautoją kontekstai lieka nesusiejami (vienkartinė tapatybė). Pagrindinės jūsų monetos laikomos jūsų pačių piniginėje, ne čia.",
     // First-run welcome (empty merchant manager).
-    welcomeTitle: "Sveiki atvykę į PEP-DEX",
+    welcomeTitle: "Sveiki atvykę į {app}",
     welcomeIntro:
-      "PEP-DEX prekiauja per „prekiautoją“ — vieną prekybos tapatybę su savo sėkla. Kol kas jų neturite: sukurkite naują arba importuokite esamą atkūrimo frazę, kad pradėtumėte.",
+      "{app} prekiauja per „prekiautoją“ — vieną prekybos tapatybę su savo sėkla. Kol kas jų neturite: sukurkite naują arba importuokite esamą atkūrimo frazę, kad pradėtumėte.",
     importMerchant: "Importuoti prekiautoją",
     none: "Prekiautojų dar nėra.",
     switch: "perjungti",
@@ -222,7 +215,7 @@ export const lt: Bundle = {
     recoveryLabel: "Atkūrimo frazė",
     encrypt: "Užšifruoti",
     encryptDesc:
-      "Slaptafrazė apsaugo sėklą saugykloje. Ją įvedate kartą per sesiją — PEP-DEX jos niekada nesaugo. Pastaba: automatinis grąžinimas be priežiūros sustabdomas po paleidimo iš naujo, kol jos vėl neįvesite.",
+      "Slaptafrazė apsaugo sėklą saugykloje. Ją įvedate kartą per sesiją — {app} jos niekada nesaugo. Pastaba: automatinis grąžinimas be priežiūros sustabdomas po paleidimo iš naujo, kol jos vėl neįvesite.",
     noPassphrase: "Be slaptafrazės (rekomenduojama)",
     noPassphraseDesc:
       "Automatinis grąžinimas veikia ir per pakartotinius paleidimus nieko nereikia įvesti — tai tik karšta tranzito sėkla. Kaina: prieiga prie failo/kompiuterio atskleidžia šio prekiautojo tranzito raktus ir tapatybę.",
@@ -230,7 +223,7 @@ export const lt: Bundle = {
     passphrasePlaceholder: "pasirinkite slaptafrazę",
     revealTitle: "Užsirašykite atkūrimo frazę",
     revealBody:
-      "Bet kas, turintis šiuos žodžius, valdo šio prekiautojo karštuosius raktus. PEP-DEX nelaiko jokios kopijos — saugokite ją neprisijungę. Toliau patvirtinsite kelis žodžius.",
+      "Bet kas, turintis šiuos žodžius, valdo šio prekiautojo karštuosius raktus. {app} nelaiko jokios kopijos — saugokite ją neprisijungę. Toliau patvirtinsite kelis žodžius.",
     ackLabel: "Užsirašiau savo atkūrimo frazę.",
     // Multi-step onboarding (create/import -> secret -> confirm -> passphrase).
     chooseTitle: "Sukonfigūruoti {label}",
@@ -311,10 +304,10 @@ export const lt: Bundle = {
   status: {
     notConnectedTitle: "Neprijungta prie variklio",
     disconnectedBody:
-      "PEP-DEX nepasiekia variklio. Jis dar gali būti paleidžiamas arba aktyvaus prekiautojo mazgo ryšiai gali neveikti. Bandykite dar kartą arba perjunkite prekiautoją iš parinkiklio viršuje.",
-    openInSatchel: "Atidaryti tai per PEP-DEX",
+      "{app} nepasiekia variklio. Jis dar gali būti paleidžiamas arba aktyvaus prekiautojo mazgo ryšiai gali neveikti. Bandykite dar kartą arba perjunkite prekiautoją iš parinkiklio viršuje.",
+    openInSatchel: "Atidaryti tai per {app}",
     noTauriBody:
-      "Tai PEP-DEX sąsaja — jai reikia Tauri tilto, kad pasiektų variklį. Paleiskite darbalaukio programą (cargo tauri dev), o ne naršyklę.",
+      "Tai {app} sąsaja — jai reikia Tauri tilto, kad pasiektų variklį. Paleiskite darbalaukio programą (cargo tauri dev), o ne naršyklę.",
   },
   settings: {
     title: "Nustatymai",
@@ -329,11 +322,11 @@ export const lt: Bundle = {
     themeDark: "Tamsi",
     themeLight: "Šviesi",
     themeSystem: "Sisteminė",
-    themeHint: "Pasirinkite, kaip atrodo PEP-DEX. Sisteminė seka jūsų OS nustatymą.",
+    themeHint: "Pasirinkite, kaip atrodo {app}. Sisteminė seka jūsų OS nustatymą.",
     language: "Kalba",
     languageHint: "Daugiau kalbų atsiras, kai bus prisidėta vertimų.",
     network: "Tinklas",
-    boards: "Turgus lentos",
+    boards: "Corkboard lentos",
     boardsDesc:
       "Pasirinktinos savarankiškai talpinamos HTTP lentos. Pridėkite tas, kuriomis pasitikite; palikite tuščią, kad remtumėtės Nostr.",
     boardsNone: "Nesukonfigūruota nė viena",
@@ -365,7 +358,11 @@ export const lt: Bundle = {
     feeSaved: "Įrašyta",
     feeReset: "Atstatyti numatytąsias",
     coins: "Monetos ir mazgai",
-    coinsHint: "Prijunkite kiekvieną monetą prie savo mazgo. Prieš ką nors įrašant patikrinamas genezės blokas.",
+    coinsHint: "Prijunkite kiekvieną monetą per Electrum serverius arba savo mazgą. Prieš ką nors įrašant patikrinamas genezės blokas.",
+    expert: "Eksperto parinktys",
+    allCoins: "Rodyti visas monetas",
+    allCoinsHint:
+      "{app} slepia kai kurias monetas, kurias palaiko mainų variklis. Įjunkite, kad galėtumėte nustatyti ir jas bei jomis prekiauti. Čia jos mažiau išbandytos: pradėkite nuo mažų sumų.",
     about: "Apie",
     version: "Versija {version}",
     updateUpToDate: "Naujausia versija",
@@ -378,11 +375,11 @@ export const lt: Bundle = {
       "Šio įdiegimo id. Jei tą pačią sėklą paleidžiate daugiau nei viename įrenginyje, kiekvienas valdo savo mainus — kiti rodomi tik skaitymui kaip „Kitas įrenginys“ mainų doke, ir jei vienas sustotų, galite juos perimti čia. Kelių įrenginių naudojimas skirtas atsarginiam perėmimui ir atkūrimui, o ne prekybai iš dviejų įrenginių vienu metu (jie dalijasi vienu likučiu).",
     trustModel: "Kur saugomi jūsų raktai",
     trustModelBody:
-      "Paslaptys laikomos variklyje, niekada PEP-DEX programoje. Prekiautojo sėkla yra variklio duomenų aplanke (užšifruota arba atviru tekstu — jūsų pasirinkimas); PEP-DEX nesaugo nei sėklos, nei slaptafrazės. Sėkla yra karšta pagal sumanymą (tik tranzito raktai) — didesnes pajamas perveskite į savo pačių šaltą piniginę.",
+      "Paslaptys laikomos variklyje, niekada {app} programoje. Prekiautojo sėkla yra variklio duomenų aplanke (užšifruota arba atviru tekstu — jūsų pasirinkimas); {app} nesaugo nei sėklos, nei slaptafrazės. Sėkla yra karšta pagal sumanymą (tik tranzito raktai) — didesnes pajamas perveskite į savo pačių šaltą piniginę.",
   },
   coins: {
     intro:
-      "Tavo monetos jungiasi automatiškai per viešus bendruomenės serverius — nieko nereikia nustatyti. Kiekvienas serveris pirmiausia patikrinamas, todėl monetos niekada nepateks į netinkamą tinklą. Čia gali pakeisti serverį arba naudoti savo mazgą.",
+      "Prijunkite kiekvieną monetą per viešus Electrum serverius (mazgo nereikia; piniginė gyvena jūsų Pact sėkloje) arba, jei moneta tai palaiko, per savo mazgą ir jo piniginę. Ši piniginė finansuoja jūsų mainų atkarpas ir gauna pajamas. Prieš ką nors įrašant {app} patikrina genezės bloką, kad lėšos niekada nebūtų išsiųstos į netinkamą grandinę. Ryšiai bendrinami tarp visų jūsų prekiautojų.",
     networkBadge: "Konfigūruojama {network} tinklui",
     needMerchant:
       "Pirmiausia prijunkite prekiautoją — monetų konfigūravimui reikia veikiančio variklio. Naudokite prekiautojo parinkiklį viršuje dešinėje.",
@@ -410,7 +407,7 @@ export const lt: Bundle = {
     // CoinSetup dialog.
     setupTitle: "Prijungti {coin}",
     setupIntro:
-      "Nukreipkite PEP-DEX į savo paties {sym} mazgą. Niekas neįrašoma, kol mazgas nepraeina genezės bloko patikros — jūsų lėšos visada liečia tik tikrą {sym} grandinę.",
+      "Pasirinkite, kaip {app} jungiasi prie {sym}. Niekas neįrašoma, kol ryšys nepraeina genezės bloko patikros — jūsų lėšos visada liečia tik tikrą {sym} grandinę.",
     confirmationsLabel: "Patvirtinimų prieš galutinį",
     confirmationsHint:
       "Kaip giliai finansavimas ar atpirkimas šioje grandinėje turi būti, kol mainai į jį reaguoja — reorganizacijos saugumo atsarga. Leistinas intervalas {min}–{max}; palikite tuščią rekomenduojamai numatytajai ({default}), kuri kartu yra ir maksimumas.",
@@ -455,7 +452,7 @@ export const lt: Bundle = {
     connRpcLocal: "RPC (vietinis)",
     connRpcRemote: "RPC (nuotolinis)",
     connElectrumLocal: "Electrum (vietinis)",
-    connElectrumRemote: "Bendruomenės serveriai",
+    connElectrumRemote: "Electrum (nuotolinis)",
     connRpcTip:
       "Ši moneta bendrauja su Bitcoin-Core tipo mazgu per RPC; mainus finansuoja mazgo piniginė.",
     connElectrumTip:
@@ -464,31 +461,43 @@ export const lt: Bundle = {
     switchHidesBody:
       "Jūsų Pact sėklos piniginėje šioje monetoje vis dar yra {balance} {sym}. Perjungus į mazgo ryšį ji paslepiama — monetos lieka saugios jūsų sėkloje ir vėl pasirodys vos tik perjungsite atgal į Electrum, bet iki tol jos nebus rodomos ir nefinansuos mainų. Apsvarstykite galimybę pirmiausia jas kur nors išsiųsti.",
     switchHidesConfirm: "Vis tiek perjungti",
-    // Template picker (a coins.toml coin the engine version doesn't support).
+    // Template picker (a coin pack the engine did not load).
     unsupportedByEngine: "Nepalaikoma",
     unsupportedByEngineTip:
-      "Ši moneta apibrėžta coins.toml faile, bet neįtraukta į šią variklio versiją, todėl ja prekiauti negalima.",
+      "Variklis neįkėlė šios monetos paketo, todėl ja prekiauti negalima. Pridėję monetos paketą, paleiskite {app} iš naujo; jei ji lieka nepalaikoma, paketas netinkamas.",
+    // A coin from a pack the user dropped in (not shipped with the build).
+    unofficial: "Neoficiali",
+    unofficialTip:
+      "Ši moneta yra iš monetos paketo, pridėto šiame kompiuteryje, o ne iš pateikto su {app}. Prekiaukite ja tik tada, jei pasitikite paketo šaltiniu.",
+  },
+  errors: {
+    funds: "Nepakanka monetų (su mokesčiais).",
+    network: "Nėra ryšio su serveriu. Patikrink internetą ir netrukus bandyk dar kartą.",
+    engine: "{app} dar paleidžiama. Palauk šiek tiek ir bandyk dar kartą.",
+    passphrase: "Slaptažodis neteisingas.",
+    address: "Šis adresas netinka šiai monetai.",
+    tooSmall: "Suma per maža.",
   },
   coinWizard: {
+    connectAll: "Prijungti visas per Electrum",
+    connectAllHint: "Mazgo nereikia: prijungia kiekvieną monetą, turinčią viešų serverių.",
+    connectAllFailed: "Nepavyko prijungti: {coins}",
     title: "Prijunkite savo monetas",
     intro:
-      "Pasirinkite bent dvi monetas ir kiekvieną nukreipkite į savo paties mazgą. Mainams reikia dviejų grandinių, todėl prekyba atsirakina, kai prijungiamos ir veikia dvi monetos. Vėliau monetas galite pridėti ar pakeisti skiltyje Nustatymai.",
+      "Pasirinkite bent dvi monetas ir kiekvieną prijunkite per Electrum serverius (mazgo nereikia) arba savo mazgą. Mainams reikia dviejų grandinių, todėl prekyba atsirakina, kai prijungiamos ir veikia dvi monetos. Vėliau monetas galite pridėti ar pakeisti skiltyje Nustatymai.",
     progress: "Prijungta {count} iš {min} monetų",
     continue: "Tęsti",
     live: "Veikia",
-    nodeDown: "Mazgas neveikia",
+    nodeDown: "Neprijungta",
   },
   wallets: {
-    // pep-dex: plain-language additions.
-    qrAlt: "Adreso QR kodas",
-    copyAddress: "Kopijuoti adresą",
     degraded: "pablogėjęs",
     degradedWalletTip: "Piniginės serveris nepasiekiamas — likutis gali būti pasenęs, o siuntimai pereina į atsarginius serverius.",
     degradedViewsTip: "{down} iš {total} Electrum serverių nepasiekiami — dengia atsarginiai serveriai.",
     intro:
-      "Tavo monetos keitimui. Raktus turi tik tu — PEP-DEX niekada nesaugo tavo monetų.",
+      "Tai jūsų pačių piniginės, jūsų Pact sėkloje arba jūsų pačių mazge (tos, kurias variklis naudoja mainams finansuoti ir pajamoms gauti) — jūsų raktai, jūsų kompiuteris. {app} niekada nelaiko jūsų monetų.",
     hotSeedNudge:
-      "Laikyk čia tik tai, ką nori keisti. Santaupoms naudok savo piniginę.",
+      "Tai išlaidų piniginė su karšta sėkla, ne saugykla — didesnius likučius perveskite į savo pačių šaltą / core piniginę.",
     notConnected: "Neprijungta",
     notConnectedBody: "Pirmiausia prijunkite prekiautoją — piniginės rodiniui reikia veikiančio variklio.",
     noCoins: "Monetų dar nesukonfigūruota",
@@ -516,6 +525,8 @@ export const lt: Bundle = {
       "Naujas adresas iš jūsų Pact sėklos piniginės. Čia atsiųstos monetos likutyje pasirodys, kai bus patvirtintos.",
     receiveIntroRpc:
       "Naujas adresas iš jūsų mazgo piniginės. Čia atsiųstos monetos likutyje pasirodys, kai bus patvirtintos.",
+    qrAlt: "Adreso QR kodas",
+    copyAddress: "Kopijuoti adresą",
     receiveFreshNote:
       "Kaskart atidarę šį langą gausite naują adresą. Seni adresai veikia toliau — nauji tiesiog geresni privatumui.",
     sendTitle: "Siųsti {sym}",
@@ -570,17 +581,17 @@ export const lt: Bundle = {
     bumpConfirm: "Padidinti mokestį",
   },
   corkboard: {
-    noBoardTitle: "Neprijungta jokia Turgus",
+    noBoardTitle: "Neprijungta jokia Corkboard",
     noBoardBody:
-      "Turgus — tai bendra skelbimų lenta, kurioje sudarytojai prisega pasiūlymus. Ji niekada nesuderina sandorių ir nelaiko monetų — nukreipkite PEP-DEX į tą, kuria pasitikite, kad naršytumėte ir skelbtumėte.",
+      "Corkboard — tai bendra skelbimų lenta, kurioje sudarytojai prisega pasiūlymus. Ji niekada nesuderina sandorių ir nelaiko monetų — nukreipkite {app} į tą, kuria pasitikite, kad naršytumėte ir skelbtumėte.",
     noPairs: "Porų nėra",
-    board: "Turgus",
+    board: "Corkboard",
     boardSettings: "Konfigūruoti skiltyje Nustatymai",
     filterAll: "Visi",
     filterMine: "Mano",
     allPairs: "Visos poros",
     wireMismatchTip:
-      "Šį pasiūlymą paskelbė nesuderinama „PEP-DEX“ versija — vienas iš jūsų turi atsinaujinti, kad galėtumėte prekiauti.",
+      "Šį pasiūlymą paskelbė nesuderinama „{app}“ versija — vienas iš jūsų turi atsinaujinti, kad galėtumėte prekiauti.",
     allPairsTip:
       "Naršykite visas lentos poras, įskaitant monetas, kurių nesukonfigūravote — tie pasiūlymai yra tik peržiūrai, kol neprijungsite monetos.",
     noOffers: "Šiuo metu nėra pasiūlymų, kuriuos galėtumėte priimti",
@@ -591,7 +602,7 @@ export const lt: Bundle = {
     offerStagedTip:
       "Paskelbta iš šio įrenginio ir laukiama patvirtinimo iš relės. Jis skelbiamas; jis tampa veikiantis, kai relė jį atkartoja.",
     take: "Priimti pasiūlymą",
-    legDown: "Vienos iš šios poros monetų mazgas neveikia — paleiskite jį (arba patikrinkite Nustatymai → Monetos) prieš priimdami.",
+    legDown: "Viena iš šios poros monetų neprijungta — patikrinkite ją skiltyje Nustatymai → Monetos prieš priimdami.",
     withdraw: "Pašalinti",
     withdrawTip: "Pašalinkite akimirksniu — pasiūlymas niekada neužrakina lėšų",
     safetyRefund: "saugumo grąžinimas",
@@ -661,10 +672,10 @@ export const lt: Bundle = {
     maker: "Maker",
     taker: "Taker",
     title: "Mainai",
-    hint: "Jūsų visas žurnalas — vykstantys mainai viršuje, baigti sandoriai apačioje. Veiksmus su vykstančiais mainais taip pat galite atlikti iš Turgus.",
+    hint: "Jūsų visas žurnalas — vykstantys mainai viršuje, baigti sandoriai apačioje. Veiksmus su vykstančiais mainais taip pat galite atlikti iš Corkboard.",
     activeTitle: "Vykstantys",
     historyTitle: "Istorija",
-    none: "Mainų dar nėra — priimkite pasiūlymą Turgus lentoje.",
+    none: "Mainų dar nėra — priimkite pasiūlymą Corkboard lentoje.",
     // Active-swaps dock action buttons + the refund-time label.
     cancel: "atšaukti",
     dump: "išgauti žurnalus",
@@ -676,8 +687,8 @@ export const lt: Bundle = {
     cancelTitle: "Atšaukti šiuos mainus?",
     cancelConfirm: "Atšaukti mainus",
     cancelKeep: "Palikti",
-    // Abort reason recorded on the swap when cancelled from PEP-DEX.
-    cancelReason: "atšaukta PEP-DEX programoje",
+    // Abort reason recorded on the swap when cancelled from Satchel.
+    cancelReason: "atšaukta {app} programoje",
     cancelBody:
       "Tai atsisako mainų prieš jums finansuojant. Niekas jūsų dar neužrakinta, todėl nieko neprarandate — pasiūlymas tiesiog nebus įvykdytas.",
     foreignGroup: "Kitas įrenginys · {machine}",
@@ -716,16 +727,15 @@ export const lt: Bundle = {
     },
   },
   fees: {
-    // pep-dex: plain-language additions.
-    total: "Iš viso mokesčių: apie {give} + {get}",
-    details: "Rodyti išsamiau",
-    hideDetails: "Slėpti išsamumą",
     title: "Tinklo išlaidų peržiūra",
     estimated: "apytiksliai",
     provisionalNote: "Šis pactd variantas dar neteikia mokesčių įvertinimo.",
     summary: "Mainai — tai 2 grandinės operacijos, už kurias mokate: finansavimas duodamoje grandinėje, atpirkimas gaunamoje grandinėje.",
     fallbackTip: "Mazgas buvo nepasiekiamas, todėl naudota konservatyvi numatytoji mokesčio norma — laikykite tai spėjimu.",
     ifItStalls: "(jei užstringa)",
+    total: "Iš viso mokesčių: apie {give} + {get}",
+    details: "Rodyti išsamiau",
+    hideDetails: "Slėpti išsamumą",
   },
   funds: {
     checking: "Tikrinamos lėšos…",
@@ -757,7 +767,7 @@ export const lt: Bundle = {
     expand: "Išskleisti žurnalą",
     // Activity-log lines emitted by the frontend. `{err}` carries a raw engine
     // message (itself not translated — it comes from pactd over the wire).
-    noTauri: "nevykdoma PEP-DEX viduje — šiai sąsajai reikia Tauri tilto",
+    noTauri: "nevykdoma {app} viduje — šiai sąsajai reikia Tauri tilto",
     startupError: "paleidimas: {err}",
     notConnected: "neprijungta: {err}",
     connected: "prisijungta prie pactd {version}",
@@ -837,19 +847,6 @@ export const lt: Bundle = {
     aborted: "Atšaukta prieš judant pinigams.",
   },
   progress: {
-    // pep-dex: plain-language additions.
-    step: "{n} žingsnis iš 4",
-    step1: "Partneris rastas — keitimas ruošiamas",
-    step2: "Tavo monetos saugiai užrakinamos",
-    step3: "Abi pusės užrakintos — baigiama",
-    step4: "Beveik baigta — tavo monetos atkeliauja",
-    eta: "liko apie {min} min",
-    calm: "Nieko daryti nereikia — tiesiog palik PEP-DEX atidarytą. Jei keitimas nepavyks, monetos grįš automatiškai.",
-    offTip: "Jei kompiuteris išsijungs, tavo monetos liks saugios. Įjunk jį ir vėl atidaryk PEP-DEX — keitimas tęsis. Jei jo užbaigti nepavyks, monetas atgausi automatiškai praėjus saugos laikui.",
-    state: {
-      refunded: "Grąžinta",
-      aborted: "Atšaukta",
-    },
     awaitingLock: "Laukiama jų užrakinimo",
     awaitingOurLock: "Laukiama jūsų užrakinimo",
     awaitingClaim: "Laukiama jų atsiėmimo",
@@ -865,7 +862,7 @@ export const lt: Bundle = {
     tab: "Pranešimai",
     section: "Darbalaukio pranešimai",
     intro:
-      "Mainai užtrunka ir vyksta savaime — gaukite OS pranešimą, kai jie pasiekia svarbų etapą, kol PEP-DEX veikia fone. Kol žiūrite į langą, niekas nerodoma.",
+      "Mainai užtrunka ir vyksta savaime — gaukite OS pranešimą, kai jie pasiekia svarbų etapą, kol {app} veikia fone. Kol žiūrite į langą, niekas nerodoma.",
     master: "Įjungti pranešimus",
     masterHint: "Pagrindinis jungiklis — įjungia arba išjungia visus žemiau esančius pranešimus.",
     evStarted: "Mainai pradėti",
@@ -881,22 +878,22 @@ export const lt: Bundle = {
     evReorgHint:
       "Grandinės reorganizacija palietė mainus, kuriuose dalyvaujate — tikrinama iš naujo.",
     test: "Siųsti bandomąjį pranešimą",
-    testTitle: "PEP-DEX",
+    testTitle: "{app}",
     testBody: "Pranešimai veikia.",
     denied:
-      "OS blokuoja pranešimus — leiskite PEP-DEX sistemos pranešimų nustatymuose.",
+      "OS blokuoja pranešimus — leiskite {app} sistemos pranešimų nustatymuose.",
     testSent:
-      "Perduota OS. Jei pranešimas nepasirodė: kūrimo (nesupakuotos) versijos dažnai nuslopinamos — Windows patikimai rodo pranešimus tik įdiegtoms programoms. Įdiegta PEP-DEX praneša įprastai; taip pat patikrinkite režimą „Netrukdyti“ / pranešimų nustatymus.",
+      "Perduota OS. Jei pranešimas nepasirodė: kūrimo (nesupakuotos) versijos dažnai nuslopinamos — Windows patikimai rodo pranešimus tik įdiegtoms programoms. Įdiegta {app} praneša įprastai; taip pat patikrinkite režimą „Netrukdyti“ / pranešimų nustatymus.",
     titleStarted: "Mainai pradėti",
     titleLocks: "Mainų atnaujinimas",
     titleCompleted: "Mainai baigti",
     titleFailed: "Mainai neužbaigti",
     titleReorg: "Reorg įspėjimas",
     reorgBody: "{coin}: aptikta grandinės reorganizacija — patvirtinimai tikrinami iš naujo.",
-    trayNone: "PEP-DEX — vykstančių mainų nėra",
-    trayOne: "PEP-DEX — vyksta 1 mainai",
-    trayMany: "PEP-DEX — vyksta {count} mainai(-ų)",
-    trayOpen: "Atidaryti PEP-DEX",
+    trayNone: "{app} — vykstančių mainų nėra",
+    trayOne: "{app} — vyksta 1 mainai",
+    trayMany: "{app} — vyksta {count} mainai(-ų)",
+    trayOpen: "Atidaryti {app}",
     trayQuit: "Išeiti",
   },
   exit: {
@@ -908,7 +905,7 @@ export const lt: Bundle = {
     liveBodyMany:
       "{count} mainų pusiaukelėje. Juos valdo grandinės laiko užraktai — variklis turi toliau veikti, kad atpirktų ar grąžintų prieš terminą.",
     keepRunningExplain:
-      "Uždarius langą variklis lieka veikti fone, todėl jis užbaigia mainus be sąsajos. Galite vėl atidaryti PEP-DEX bet kada, kad patikrintumėte.",
+      "Uždarius langą variklis lieka veikti fone, todėl jis užbaigia mainus be sąsajos. Galite vėl atidaryti {app} bet kada, kad patikrintumėte.",
     forceQuitWarn: "Priverstinis išjungimas dabar sustabdo variklį ir gali prarasti lėšas.",
     // {word} is the confirm word below; a translation may localize both together.
     typeToConfirm: "Norėdami vis tiek priverstinai išjungti, įveskite {word} žemiau.",
@@ -919,38 +916,29 @@ export const lt: Bundle = {
     forceQuit: "Priverstinai išjungti",
     offersTitle: "Turite paskelbtų pasiūlymų",
     offersBodyOne:
-      "1 jūsų pasiūlymas vis dar yra Turgus lentoje. Pasiūlymai nieko neužrakina, bet palikus jį kontrahentai vis tiek gali jį priimti, kol PEP-DEX uždaryta — variklis aptarnaus priėmimą.",
+      "1 jūsų pasiūlymas vis dar yra Corkboard lentoje. Pasiūlymai nieko neužrakina, bet palikus jį kontrahentai vis tiek gali jį priimti, kol {app} uždaryta — variklis aptarnaus priėmimą.",
     offersBodyMany:
-      "{count} jūsų pasiūlymų vis dar yra Turgus lentoje. Pasiūlymai nieko neužrakina, bet palikus juos kontrahentai vis tiek gali juos priimti, kol PEP-DEX uždaryta — variklis aptarnaus priėmimus.",
+      "{count} jūsų pasiūlymų vis dar yra Corkboard lentoje. Pasiūlymai nieko neužrakina, bet palikus juos kontrahentai vis tiek gali juos priimti, kol {app} uždaryta — variklis aptarnaus priėmimus.",
     withdrawExit: "Pašalinti visus ir išeiti",
     handoffFailed:
-      "Nepavyko perduoti variklio, kad jis toliau veiktų fone: {err}. PEP-DEX lieka atidarytas, o variklis toliau stebi jūsų mainus — pašalinkite problemą ir bandykite dar kartą.",
+      "Nepavyko perduoti variklio, kad jis toliau veiktų fone: {err}. {app} lieka atidarytas, o variklis toliau stebi jūsų mainus — pašalinkite problemą ir bandykite dar kartą.",
   },
   unlock: {
     title: "Atrakinti prekiautoją",
     body:
-      "Šio prekiautojo sėkla užšifruota. Įveskite jos slaptafrazę, kad atrakintumėte šiai sesijai — PEP-DEX laiko ją tik atmintyje ir pamiršta išeidama.",
+      "Šio prekiautojo sėkla užšifruota. Įveskite jos slaptafrazę, kad atrakintumėte šiai sesijai — {app} laiko ją tik atmintyje ir pamiršta išeidama.",
     switchMerchant: "Perjungti prekiautoją",
     unlock: "Atrakinti",
   },
   fx: {
-    cashrate: "Mano kursas ({sym})",
+    cashrate: "Cashrate ({sym})",
     cashrateTip:
-      "Kiek, jūsų manymu, 1 {sym} vertas jūsų pačių pinigais — EUR, USD, RMB, kuo tik mąstote. Kiekvienas ~Cash skaičius kildinamas iš jūsų kursų, įsimenamų kiekvienai monetai. Tik rodymui — PEP-DEX niekada neparsisiunčia kainų.",
+      "Kiek, jūsų manymu, 1 {sym} vertas jūsų pačių pinigais — EUR, USD, RMB, kuo tik mąstote. Kiekvienas ~Cash skaičius kildinamas iš jūsų kursų, įsimenamų kiekvienai monetai. Tik rodymui — {app} niekada neparsisiunčia kainų.",
     cashrateNoContext:
-      "Čia papilkinta — kursas susiejamas su pora, kurią žiūrite. Atidarykite Turgus arba pasiūlymo formą, kad nustatytumėte jos kotiruojamos monetos kursą.",
+      "Čia papilkinta — kursas susiejamas su pora, kurią žiūrite. Atidarykite Corkboard arba pasiūlymo formą, kad nustatytumėte jos kotiruojamos monetos kursą.",
     cashUnit: "~Cash",
     refTip:
-      "Pagal jūsų pačių kursą — jūsų atskaita, ne rinkos kaina. Abi pasiūlymo atkarpos jo paties kaina vertos tiek pat. Kursus nustatykite per antraštės lustelį.",
-  },
-  // pep-dex: plain-language error explanations (technical detail follows in brackets).
-  errors: {
-    funds: "Nepakanka monetų (su mokesčiais).",
-    network: "Nėra ryšio su serveriu. Patikrink internetą ir netrukus bandyk dar kartą.",
-    engine: "PEP-DEX dar paleidžiama. Palauk šiek tiek ir bandyk dar kartą.",
-    passphrase: "Slaptažodis neteisingas.",
-    address: "Šis adresas netinka šiai monetai.",
-    tooSmall: "Suma per maža.",
+      "Pagal jūsų pačių Cashrate — jūsų atskaita, ne rinkos kaina. Abi pasiūlymo atkarpos jo paties kaina vertos tiek pat. Kursus nustatykite per antraštės lustelį.",
   },
   common: {
     cancel: "Atšaukti",

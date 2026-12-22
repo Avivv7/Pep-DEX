@@ -25,7 +25,7 @@ use std::time::Duration;
 #[command(
     name = "pact-cli",
     version,
-    about = "JSON-RPC client for pactd (PoCX trading)",
+    about = "JSON-RPC client for pactd (trustless atomic swaps)",
     after_help = "Any RPC method is a subcommand: `pact-cli getbalance btc`. \
                   `pact-cli help` lists them all (asks the daemon).",
     // `pact-cli help` must reach the daemon's help RPC, not clap's.
@@ -33,14 +33,14 @@ use std::time::Duration;
 )]
 struct Cli {
     /// pactd JSON-RPC URL. Omitted: derived from where the auth was found —
-    /// a hand-run pactd listens on 9767 whatever the network, but Satchel's
-    /// managed pactd offsets per --network (9767/9768/9769), so a regtest
+    /// a hand-run pactd listens on 9737 whatever the network, but Satchel's
+    /// managed pactd offsets per --network (9737/9738/9739), so a regtest
     /// command against Satchel's daemon never dials mainnet by accident.
     #[arg(long)]
     rpc: Option<String>,
     /// Data dir to read `.cookie` (or pact.conf rpcuser/rpcpassword) for
     /// auth. Omitted: autodiscovered — the pactd platform default
-    /// (%APPDATA%\PEP-DEX, ~/Library/Application Support/PEP-DEX, ~/.pep-dex; nested
+    /// (%APPDATA%\Pact, ~/Library/Application Support/Pact, ~/.pact; nested
     /// per --network), then Satchel's managed pactd dir.
     #[arg(long)]
     data_dir: Option<PathBuf>,
@@ -444,18 +444,19 @@ fn auth_from_dir(dir: &Path) -> Result<String> {
 
 /// pactd's fixed default listen port — a hand-run `pactd` binds it whatever
 /// the network (keep in sync with the `listen` default in pactd/src/main.rs).
-// pep-dex: 9767/9768/9769 instead of upstream 9737/9738/9739, so pep-dex and
-// an upstream Satchel can run side by side without adopting each other's pactd.
-const PACTD_DEFAULT_PORT: u16 = 9767;
+const PACTD_DEFAULT_PORT: u16 = 9737;
 
-/// Satchel offsets its managed pactd's listen port per network so the three
-/// networks coexist (keep in sync with Satchel's pactd launch).
+/// The app offsets its managed pactd's listen port per network so the three
+/// networks coexist. The ports come from the brand profile the app was built
+/// with (the same one this binary is built with).
 fn satchel_port(network: &str) -> u16 {
-    match network {
-        "testnet" => 9768,
-        "regtest" => 9769,
-        _ => PACTD_DEFAULT_PORT,
-    }
+    let port = match network {
+        "testnet" => env!("BRAND_PORT_TESTNET"),
+        "regtest" => env!("BRAND_PORT_REGTEST"),
+        _ => env!("BRAND_PORT_MAINNET"),
+    };
+    // Validated as a port number by the build script.
+    port.parse().expect("brand port is a port number")
 }
 
 /// Data dirs searched for auth when `--data-dir` is not given, in order:
@@ -472,16 +473,15 @@ fn candidate_data_dirs(network: &str) -> Vec<(PathBuf, u16)> {
     };
     let mut dirs = Vec::new();
     if let Some(base) = if cfg!(target_os = "windows") {
-        std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("PEP-DEX"))
+        std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("Pact"))
     } else if cfg!(target_os = "macos") {
-        std::env::var_os("HOME")
-            .map(|h| PathBuf::from(h).join("Library/Application Support/PEP-DEX"))
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/Pact"))
     } else {
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".pep-dex"))
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".pact"))
     } {
         dirs.push((net_sub(base), PACTD_DEFAULT_PORT));
     }
-    // The app's managed pactd: `<app-local-data>/io.github.avivv7.pepdex/[net]/pactd`
+    // The app's managed pactd: `<app-local-data>/<app identifier>/[net]/pactd`
     // (Tauri's identifier dir). Lets `pact-cli` talk to the daemon Satchel
     // runs without hunting for its cookie path.
     if let Some(base) = if cfg!(target_os = "windows") {
@@ -494,7 +494,7 @@ fn candidate_data_dirs(network: &str) -> Vec<(PathBuf, u16)> {
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
     } {
         dirs.push((
-            net_sub(base.join("io.github.avivv7.pepdex")).join("pactd"),
+            net_sub(base.join(env!("BRAND_IDENTIFIER"))).join("pactd"),
             satchel_port(network),
         ));
     }
@@ -655,16 +655,16 @@ mod tests {
     fn candidate_dirs_nest_networks() {
         // pactd default first, Satchel's managed dir second; test networks
         // nested, mainnet at the root. The port rides along: the hand-run
-        // daemon always defaults 9767, Satchel's offsets per network.
+        // daemon always defaults 9737, Satchel's offsets per network.
         let dirs = candidate_data_dirs("regtest");
         assert_eq!(dirs.len(), 2);
         assert!(dirs[0].0.ends_with("regtest"));
-        assert_eq!(dirs[0].1, 9767);
+        assert_eq!(dirs[0].1, 9737);
         assert!(dirs[1].0.ends_with("pactd"));
-        assert_eq!(dirs[1].1, 9769);
+        assert_eq!(dirs[1].1, 9739);
         let main = candidate_data_dirs("mainnet");
         assert!(main
             .iter()
-            .all(|(d, p)| !d.to_string_lossy().contains("regtest") && *p == 9767));
+            .all(|(d, p)| !d.to_string_lossy().contains("regtest") && *p == 9737));
     }
 }

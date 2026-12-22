@@ -12,6 +12,8 @@ import { errMsg, getCoinIcon, inTauri, listMerchants, rpc } from "./api/tauri";
 import { adaptorToSwap, fmtBare, isActive, pendingTakeToSwap, v1ToSwap } from "./format";
 import { notifySwapEvents, updateTray } from "./notify";
 import { tr, useI18n } from "./i18n";
+import { showsCoin } from "./brand";
+import { usePrefs } from "./prefs";
 import { COIN_ICON } from "./assets/coins";
 import type {
   AdaptorSwapRecord,
@@ -283,6 +285,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     refreshCoinsPending.current = true;
     try {
       const r = await rpc<{ coins: CoinInfo[] }>("listcoins");
+      r.coins = r.coins.filter((c) => showsCoin(c.id));
       setCoins(r.coins);
       setCoinsLoaded(true);
       r.coins.forEach((c) => setSymbol(c.id, c.symbol));
@@ -418,6 +421,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // merchant typically has none, and the empty states nudge coin setup.
     try {
       const cl = await rpc<{ coins: CoinInfo[] }>("listcoins");
+      cl.coins = cl.coins.filter((c) => showsCoin(c.id));
       setCoins(cl.coins);
       setCoinsLoaded(true);
       cl.coins.forEach((c) => setSymbol(c.id, c.symbol));
@@ -450,6 +454,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const t = setInterval(() => void refreshCoins(), 10000);
     return () => clearInterval(t);
   }, [ready, refreshCoins]);
+
+  // The expert "show all coins" option changes which coins `showsCoin` lets
+  // through: re-read the coin list at once when it flips (or when the persisted
+  // value arrives after boot), not on the next poll tick.
+  const allCoins = usePrefs().prefs.all_coins;
+  useEffect(() => {
+    if (ready) void refreshCoins();
+  }, [ready, allCoins, refreshCoins]);
 
   // Relay connectivity for the header dot (every 8s while connected).
   useEffect(() => {

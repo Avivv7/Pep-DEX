@@ -3,7 +3,7 @@ import type { Bundle } from "./en";
 
 export const nl: Bundle = {
   app: {
-    name: "PEP-DEX",
+    name: "{app}",
   },
   // In-app update notifications (sidebar version badge + dialog).
   update: {
@@ -21,16 +21,16 @@ export const nl: Bundle = {
   // Risk disclaimer (first-run welcome + Settings → About).
   disclaimer: {
     title: "Zelfbeheer — jouw sleutels, jouw verantwoordelijkheid",
-    body: "PEP-DEX voert non-custodial atomic swaps uit: alleen jij beheert je sleutels, en het seed van een profiel houdt hot transit-sleutels vast terwijl een swap loopt. De swap-protocollen (v1 HTLC en v2 Taproot/MuSig2) zijn beoordeeld en draaien live op mainnet. MIT-gelicentieerd en geleverd zoals het is, zonder enige garantie — maak een back-up van je herstelzin en gebruik op eigen risico.",
+    body: "{app} voert non-custodial atomic swaps uit: alleen jij beheert je sleutels, en het seed van een merchant houdt hot transit-sleutels vast terwijl een swap loopt. De swap-protocollen (v1 HTLC en v2 Taproot/MuSig2) zijn beoordeeld en draaien live op mainnet. MIT-gelicentieerd en geleverd zoals het is, zonder enige garantie — maak een back-up van je herstelzin en gebruik op eigen risico.",
   },
   nav: {
     public: "Openbaar",
-    corkboard: "Markt",
+    corkboard: "Corkboard",
     postOffer: "Plaats een aanbod",
     private: "Privé",
-    privateCreate: "Aanbiedingscode aanmaken",
-    privateReceive: "Aanbiedingscode aannemen",
-    privateSlips: "Mijn aanbiedingscodes",
+    privateCreate: "Slip aanmaken",
+    privateReceive: "Slip aannemen",
+    privateSlips: "Mijn slips",
     swaps: "Swaps",
     relays: "Netwerk",
     wallets: "Wallets",
@@ -39,16 +39,9 @@ export const nl: Bundle = {
     coins: "Munten",
   },
   makeOffer: {
-    // pep-dex: plain-language additions.
-    totalSell: "Je wilt in totaal ({sym})",
-    totalBuy: "Je betaalt in totaal ({sym})",
-    unitMode: "Liever een prijs per munt invullen",
-    totalMode: "Liever het totaal invullen",
-    advanced: "Geavanceerde instellingen",
-    advancedHide: "Geavanceerde instellingen verbergen",
     title: "Plaats een aanbod",
     intro:
-      "Plaats een ondertekend aanbod op de Markt. Er wordt niets vergrendeld — het is slechts een advertentie; trek het op elk moment terug, en een swap begint pas wanneer iemand het aanneemt en beide kanten funden.",
+      "Plaats een ondertekend aanbod op de Corkboard. Er wordt niets vergrendeld — het is slechts een advertentie; trek het op elk moment terug, en een swap begint pas wanneer iemand het aanneemt en beide kanten funden.",
     give: "Jij geeft",
     want: "Jij ontvangt",
     // Canonical pair + direction: pick the pair, choose Sell/Buy the base, enter
@@ -66,14 +59,14 @@ export const nl: Bundle = {
     balance: "Saldo: {amt} {sym}",
     balanceLoading: "Saldo: …",
     noCoins: "Geen munten geconfigureerd",
-    legDown: "Een van de nodes van deze munten ligt eruit — start hem (of controleer Instellingen → Munten) voordat je plaatst.",
+    legDown: "Een van deze munten is niet verbonden — controleer hem in Instellingen → Munten voordat je plaatst.",
     // Swap-protocol pin (only offered when a pair+network supports more than
     // one). v2 label reuses coins.protoPrivate ("Private (Taproot)").
     protocol: "Swap-type",
     protoStandard: "Standaard (HTLC)",
     // Titles for the review/confirm dialog shown before posting (see OfferForm).
     reviewOfferTitle: "Controleer je aanbod",
-    reviewSlipTitle: "Controleer je aanbiedingscode",
+    reviewSlipTitle: "Controleer je slip",
     term: "Veiligheids-timelock",
     termShort: "Kort",
     termMedium: "Gemiddeld",
@@ -94,12 +87,12 @@ export const nl: Bundle = {
     validForMins: "{mins} min",
     validForHint:
       "Hoe lang het aanbod genoteerd blijft. Terwijl je online bent wordt het automatisch vers gehouden; daarna verloopt het. Het sluiten van de app trekt het terug.",
-    note: "Aanbod met vaste grootte — er wordt niets vergrendeld tot iemand het aanneemt. Bedragen zijn on-chain; je betaalt daarbovenop netwerkkosten en de Markt rekent niets. De timelock is het auto-refund-venster als een swap vastloopt.",
+    note: "Aanbod met vaste grootte — er wordt niets vergrendeld tot iemand het aanneemt. Bedragen zijn on-chain; je betaalt daarbovenop netwerkkosten en de Corkboard rekent niets. De timelock is het auto-refund-venster als een swap vastloopt.",
     post: "Aanbod plaatsen",
-    makeSlip: "Aanbiedingscode aanmaken",
-    slipTitle: "Je privé aanbod-aanbiedingscode",
+    makeSlip: "Slip aanmaken",
+    slipTitle: "Je privé aanbod-slip",
     slipExplainer:
-      "Stuur dit naar je vriend. Hij plakt het in PEP-DEX om het aan te nemen. Er wordt niets vergrendeld; het verloopt over {ttl}.",
+      "Stuur dit naar je vriend. Hij plakt het in {app} om het aan te nemen. Er wordt niets vergrendeld; het verloopt over {ttl}.",
     copy: "Kopiëren",
     copied: "Gekopieerd",
     makeAnother: "Maak er nog een",
@@ -108,25 +101,25 @@ export const nl: Bundle = {
     privateExpires: "verloopt {when}",
     privateExpired: "verlopen",
     cancel: "Annuleren",
-    cancelTip: "Stop met het honoreren van deze aanbiedingscode — een vriend die hem nog heeft, kan hem niet langer aannemen.",
+    cancelTip: "Stop met het honoreren van deze slip — een vriend die hem nog heeft, kan hem niet langer aannemen.",
   },
   takeSlip: {
     intro:
-      "Een vriend heeft je een privé aanbod-aanbiedingscode gestuurd (die begint met pactoffer1:). Plak hem hier om hem te bekijken en aan te nemen — precies zoals een aanbod van het bord.",
+      "Een vriend heeft je een privé aanbod-slip gestuurd (die begint met pactoffer1:). Plak hem hier om hem te bekijken en aan te nemen — precies zoals een aanbod van het bord.",
     placeholder: "pactoffer1:…",
     take: "Bekijken & aannemen",
-    invalid: "Dat lijkt niet op een aanbiedingscode — hij hoort te beginnen met pactoffer1:.",
-    previewLabel: "Deze aanbiedingscode biedt",
+    invalid: "Dat lijkt niet op een slip — hij hoort te beginnen met pactoffer1:.",
+    previewLabel: "Deze slip biedt",
   },
   // PRIVATE nav group (off-market slips) — screen titles + intros. The form,
   // slip output, my-slips list and take flow reuse makeOffer.*/takeSlip.* copy.
   private: {
     createTitle: "Maak een privé aanbod aan",
     createIntro:
-      "Bouw een ondertekend aanbod en geef het als aanbiedingscode aan een vriend via je eigen chat. Er wordt nergens iets genoteerd — en er wordt niets vergrendeld tot jullie beiden funden.",
+      "Bouw een ondertekend aanbod en geef het als slip aan een vriend via je eigen chat. Er wordt nergens iets genoteerd — en er wordt niets vergrendeld tot jullie beiden funden.",
     slipsIntro:
-      "Aanbiedingscodes die je hebt aangemaakt. Iedereen die een aanbiedingscode heeft, kan hem aannemen tot hij verloopt; annuleer er een om hem niet langer te honoreren.",
-    slipsEmptyBody: "Maak een privé aanbod aan om een aanbiedingscode te krijgen die je naar een vriend kunt sturen.",
+      "Slips die je hebt aangemaakt. Iedereen die een slip heeft, kan hem aannemen tot hij verloopt; annuleer er een om hem niet langer te honoreren.",
+    slipsEmptyBody: "Maak een privé aanbod aan om een slip te krijgen die je naar een vriend kunt sturen.",
     receiveTitle: "Neem een privé aanbod aan",
     received: "Aangenomen — volg het in Swaps.",
   },
@@ -143,9 +136,9 @@ export const nl: Bundle = {
       "De maker vergrendelt zijn {sym} eerst — jij stuurt nooit als eerste. Je kunt nog steeds annuleren voordat je je kant fundt, en de engine doet een auto-refund na de veiligheids-timelock als de swap vastloopt.",
   },
   header: {
-    activeMerchant: "Actieve profiel — klik om te wisselen of te beheren",
-    manageMerchants: "Profielen beheren…",
-    noMerchant: "geen profiel",
+    activeMerchant: "Actieve merchant — klik om te wisselen of te beheren",
+    manageMerchants: "Merchants beheren…",
+    noMerchant: "geen merchant",
     openMenu: "Menu openen",
     collapseMenu: "menu inklappen",
     settings: "Instellingen",
@@ -179,37 +172,37 @@ export const nl: Bundle = {
       "Plaatsen, aannemen en funden van een swap vereisen twee verbonden munten. Voeg ze toe bij Instellingen → Munten.",
     tradeCta: "Munten instellen",
     takeNeedsCoins:
-      "Je kunt deze aanbiedingscode bekijken, maar om hem aan te nemen moeten beide munten verbonden en actief zijn.",
+      "Je kunt deze slip bekijken, maar om hem aan te nemen moeten beide munten verbonden en actief zijn.",
   },
   merchants: {
-    title: "Jouw profielen",
+    title: "Jouw merchants",
     intro:
-      "Een profiel is één handelsidentiteit — met een eigen seed en swap-geschiedenis. Handelen onder een andere profiel houdt contexten onkoppelbaar (een wegwerpidentiteit). Je belangrijkste munten staan in je eigen wallet, niet hier.",
+      "Een merchant is één handelsidentiteit — met een eigen seed en swap-geschiedenis. Handelen onder een andere merchant houdt contexten onkoppelbaar (een wegwerpidentiteit). Je belangrijkste munten staan in je eigen wallet, niet hier.",
     // First-run welcome (empty merchant manager).
-    welcomeTitle: "Welkom bij PEP-DEX",
+    welcomeTitle: "Welkom bij {app}",
     welcomeIntro:
-      "PEP-DEX handelt onder een “profiel” — één handelsidentiteit met een eigen seed. Je hebt er nog geen: maak een nieuwe aan, of importeer een bestaande herstelzin om te beginnen.",
-    importMerchant: "Importeer een profiel",
-    none: "Nog geen profielen.",
+      "{app} handelt onder een “merchant” — één handelsidentiteit met een eigen seed. Je hebt er nog geen: maak een nieuwe aan, of importeer een bestaande herstelzin om te beginnen.",
+    importMerchant: "Importeer een merchant",
+    none: "Nog geen merchants.",
     switch: "wisselen",
-    newMerchant: "Nieuwe profiel",
-    thisMerchant: "dit profiel",
-    nameLabel: "Profielnaam",
+    newMerchant: "Nieuwe merchant",
+    thisMerchant: "deze merchant",
+    nameLabel: "Merchant-naam",
     namePlaceholder: "bijv. Hoofd",
     rename: "Hernoemen",
     introFirst:
-      "Stel je eerste handelsidentiteit in (een “profiel”). Hij houdt alleen hot transit-sleutels vast voor lopende swaps — je belangrijkste munten blijven in je eigen wallet.",
-    introNew: "Een nieuwe profiel is een verse, aparte identiteit met een eigen seed en swap-geschiedenis.",
+      "Stel je eerste handelsidentiteit in (een “merchant”). Hij houdt alleen hot transit-sleutels vast voor lopende swaps — je belangrijkste munten blijven in je eigen wallet.",
+    introNew: "Een nieuwe merchant is een verse, aparte identiteit met een eigen seed en swap-geschiedenis.",
     // UI-5 merchant selector (phoenix wallet-selector parity).
     createNew: "Nieuwe aanmaken",
     import: "Importeren",
-    load: "Profiel laden",
+    load: "Merchant laden",
     loaded: "geladen",
     locked: "vergrendeld",
     lockedTip: "Versleuteld seed — ontgrendel met je wachtwoordzin wanneer je hem laadt.",
     close: "Sluiten",
     idLabel: "map",
-    switching: "Profiel wisselen…",
+    switching: "Merchant wisselen…",
     switchingBody: "De engine wordt opnieuw gestart tegen die map.",
   },
   // Seed create/import (SeedForm) + counterparty + status.
@@ -222,15 +215,15 @@ export const nl: Bundle = {
     recoveryLabel: "Herstelzin",
     encrypt: "Versleutelen",
     encryptDesc:
-      "Een wachtwoordzin beschermt het seed in rust. Je voert hem één keer per sessie in — PEP-DEX slaat hem nooit op. Let op: onbeheerde auto-refund pauzeert na een herstart tot je hem opnieuw invoert.",
+      "Een wachtwoordzin beschermt het seed in rust. Je voert hem één keer per sessie in — {app} slaat hem nooit op. Let op: onbeheerde auto-refund pauzeert na een herstart tot je hem opnieuw invoert.",
     noPassphrase: "Geen wachtwoordzin (aanbevolen)",
     noPassphraseDesc:
-      "Auto-refund blijft werken na herstarts zonder dat er iets ingevoerd hoeft te worden — dit is slechts een hot transit-seed. Kosten: bestands-/host-toegang stelt de transit-sleutels + identiteit van dit profiel bloot.",
+      "Auto-refund blijft werken na herstarts zonder dat er iets ingevoerd hoeft te worden — dit is slechts een hot transit-seed. Kosten: bestands-/host-toegang stelt de transit-sleutels + identiteit van deze merchant bloot.",
     passphraseLabel: "Wachtwoordzin",
     passphrasePlaceholder: "kies een wachtwoordzin",
     revealTitle: "Schrijf je herstelzin op",
     revealBody:
-      "Iedereen met deze woorden beheert de hot keys van dit profiel. PEP-DEX bewaart geen kopie — bewaar hem offline. Hierna bevestig je een paar woorden.",
+      "Iedereen met deze woorden beheert de hot keys van deze merchant. {app} bewaart geen kopie — bewaar hem offline. Hierna bevestig je een paar woorden.",
     ackLabel: "Ik heb mijn herstelzin opgeschreven.",
     // Multi-step onboarding (create/import -> secret -> confirm -> passphrase).
     chooseTitle: "Stel {label} in",
@@ -311,10 +304,10 @@ export const nl: Bundle = {
   status: {
     notConnectedTitle: "Niet verbonden met de engine",
     disconnectedBody:
-      "PEP-DEX kan de engine niet bereiken. Hij is mogelijk nog aan het opstarten, of de node-verbindingen van de actieve profiel liggen eruit. Probeer opnieuw, of wissel van profiel via de selector bovenaan.",
-    openInSatchel: "Open dit in PEP-DEX",
+      "{app} kan de engine niet bereiken. Hij is mogelijk nog aan het opstarten, of de node-verbindingen van de actieve merchant liggen eruit. Probeer opnieuw, of wissel van merchant via de selector bovenaan.",
+    openInSatchel: "Open dit in {app}",
     noTauriBody:
-      "Dit is de UI van PEP-DEX — hij heeft de Tauri-brug nodig om de engine te bereiken. Start de desktop-app (cargo tauri dev) in plaats van een browser.",
+      "Dit is de UI van {app} — hij heeft de Tauri-brug nodig om de engine te bereiken. Start de desktop-app (cargo tauri dev) in plaats van een browser.",
   },
   settings: {
     title: "Instellingen",
@@ -329,11 +322,11 @@ export const nl: Bundle = {
     themeDark: "Donker",
     themeLight: "Licht",
     themeSystem: "Systeem",
-    themeHint: "Kies hoe PEP-DEX eruitziet. Systeem volgt je OS-instelling.",
+    themeHint: "Kies hoe {app} eruitziet. Systeem volgt je OS-instelling.",
     language: "Taal",
     languageHint: "Meer talen verschijnen naarmate vertalingen worden bijgedragen.",
     network: "Netwerk",
-    boards: "Markten",
+    boards: "Corkboards",
     boardsDesc:
       "Optionele zelf-gehoste HTTP-borden. Voeg er toe die je vertrouwt; laat leeg om op Nostr te vertrouwen.",
     boardsNone: "Geen geconfigureerd",
@@ -351,7 +344,7 @@ export const nl: Bundle = {
     // Fees tab — fee-bump policy (per active merchant).
     tabFees: "Kosten",
     fees: "Fee-bumping",
-    feesScope: "Deze instellingen gelden voor de actieve profiel.",
+    feesScope: "Deze instellingen gelden voor de actieve merchant.",
     feesIntro:
       "Veiligheids-/kostenafwegingen voor fee-bumps, geen verplichte instelling. Nieuwe waarden gelden voor toekomstige bumps; reeds gefunde swaps behouden het beleid waaronder ze zijn gefund.",
     feeMax: "Max feerate (sat/vB)",
@@ -365,7 +358,11 @@ export const nl: Bundle = {
     feeSaved: "Opgeslagen",
     feeReset: "Terug naar standaardwaarden",
     coins: "Munten & nodes",
-    coinsHint: "Verbind elke munt met je eigen node. Genesis wordt gecontroleerd voordat er iets wordt opgeslagen.",
+    coinsHint: "Verbind elke munt via Electrum-servers of je eigen node. Genesis wordt gecontroleerd voordat er iets wordt opgeslagen.",
+    expert: "Expertopties",
+    allCoins: "Alle munten tonen",
+    allCoinsHint:
+      "{app} verbergt enkele munten die de swap-engine ondersteunt. Zet dit aan om ook die in te stellen en te verhandelen. Ze zijn hier minder getest: begin met kleine bedragen.",
     about: "Over",
     version: "Versie {version}",
     updateUpToDate: "Up-to-date",
@@ -378,14 +375,14 @@ export const nl: Bundle = {
       "De id van deze installatie. Als je hetzelfde seed op meer dan één machine draait, bestuurt elk zijn eigen swaps — de andere verschijnen alleen-lezen als “Een andere machine” in de swaps-dock, en je kunt ze hier overnemen als er een stopt. Gebruik op meerdere machines is voor failover en herstel, niet om vanaf twee machines tegelijk te handelen (ze delen één saldo).",
     trustModel: "Waar je sleutels staan",
     trustModelBody:
-      "Geheimen staan in de engine, nooit in PEP-DEX. Het profielseed staat in de datamap van de engine (versleuteld of platte tekst — jouw keuze); PEP-DEX slaat geen seed of wachtwoordzin op. Het seed is bewust hot (alleen transit-sleutels) — veeg aanzienlijke opbrengsten naar je eigen cold wallet.",
+      "Geheimen staan in de engine, nooit in {app}. Het merchant-seed staat in de datamap van de engine (versleuteld of platte tekst — jouw keuze); {app} slaat geen seed of wachtwoordzin op. Het seed is bewust hot (alleen transit-sleutels) — veeg aanzienlijke opbrengsten naar je eigen cold wallet.",
   },
   coins: {
     intro:
-      "Je munten verbinden automatisch via openbare community-servers — niets in te stellen. Elke server wordt eerst gecontroleerd, zodat je munten nooit op het verkeerde netwerk belanden. Hier kun je van server wisselen of je eigen node gebruiken.",
+      "Verbind elke munt via openbare Electrum-servers (geen node nodig; de wallet leeft op je Pact-seed) of, als de munt het ondersteunt, via je eigen node en de wallet daarvan. Die wallet fundt je swap-legs en ontvangt de opbrengsten. Voordat er iets wordt opgeslagen, controleert {app} het genesis-block zodat fondsen nooit naar de verkeerde keten kunnen worden gestuurd. Verbindingen worden gedeeld over al je merchants.",
     networkBadge: "Configureren voor het {network}-netwerk",
     needMerchant:
-      "Verbind eerst een profiel — muntinstelling vereist een draaiende engine. Gebruik de profielkiezer rechtsboven.",
+      "Verbind eerst een merchant — muntinstelling vereist een draaiende engine. Gebruik de merchant-selector rechtsboven.",
     pairsTitle: "Handelsparen",
     pairsHint:
       "Paren worden afgeleid van wat elke munt kan — er is geen vaste lijst. Een paar opent zodra beide munten ervan verbonden zijn.",
@@ -410,7 +407,7 @@ export const nl: Bundle = {
     // CoinSetup dialog.
     setupTitle: "Verbind {coin}",
     setupIntro:
-      "Wijs PEP-DEX naar je eigen {sym}-node. Er wordt niets opgeslagen tot de node een genesis-block-controle doorstaat — je fondsen raken alleen ooit de echte {sym}-keten.",
+      "Kies hoe {app} verbinding maakt met {sym}. Er wordt niets opgeslagen tot de verbinding een genesis-block-controle doorstaat — je fondsen raken alleen de echte {sym}-keten.",
     confirmationsLabel: "Bevestigingen voor definitief",
     confirmationsHint:
       "Hoe diep een funding of redeem op deze keten moet zijn voordat een swap erop reageert — de reorg-veiligheidsmarge. Toegestaan bereik {min}–{max}; laat leeg voor de aanbevolen standaard ({default}), die tevens het maximum is.",
@@ -455,7 +452,7 @@ export const nl: Bundle = {
     connRpcLocal: "RPC (lokaal)",
     connRpcRemote: "RPC (extern)",
     connElectrumLocal: "Electrum (lokaal)",
-    connElectrumRemote: "Community-servers",
+    connElectrumRemote: "Electrum (extern)",
     connRpcTip:
       "Deze munt praat via RPC met een node in Bitcoin-Core-stijl; de wallet van de node fundt de swaps.",
     connElectrumTip:
@@ -464,33 +461,45 @@ export const nl: Bundle = {
     switchHidesBody:
       "Je Pact-seed-wallet op deze munt bevat nog {balance} {sym}. Overschakelen naar een node-verbinding verbergt hem — de munten blijven veilig op je seed en verschijnen weer zodra je terugschakelt naar Electrum, maar tot die tijd zijn ze niet zichtbaar en funden ze geen swaps. Overweeg ze eerst ergens anders heen te sturen.",
     switchHidesConfirm: "Toch overschakelen",
-    // Template picker (a coins.toml coin the engine version doesn't support).
+    // Template picker (a coin pack the engine did not load).
     unsupportedByEngine: "Niet ondersteund",
     unsupportedByEngineTip:
-      "Deze munt is gedefinieerd in coins.toml maar niet ingebouwd in deze versie van de engine, dus hij kan niet verhandeld worden.",
+      "De engine heeft het pakket van deze munt niet geladen, dus hij kan niet verhandeld worden. Herstart {app} na het toevoegen van een muntpakket; blijft de munt niet ondersteund, dan is het pakket ongeldig.",
+    // A coin from a pack the user dropped in (not shipped with the build).
+    unofficial: "Onofficieel",
+    unofficialTip:
+      "Deze munt komt uit een muntpakket dat op deze computer is toegevoegd, niet uit een pakket dat met {app} is meegeleverd. Handel er alleen in als je de herkomst van het pakket vertrouwt.",
+  },
+  errors: {
+    funds: "Niet genoeg munten hiervoor (inclusief kosten).",
+    network: "Geen verbinding met de server. Controleer je internet en probeer het zo opnieuw.",
+    engine: "{app} start nog op. Wacht even en probeer het opnieuw.",
+    passphrase: "Het wachtwoord klopt niet.",
+    address: "Dit adres is niet geldig voor deze munt.",
+    tooSmall: "Het bedrag is te klein.",
   },
   coinWizard: {
+    connectAll: "Alles verbinden via Electrum",
+    connectAllHint: "Geen node nodig: verbindt elke munt die openbare servers heeft.",
+    connectAllFailed: "Verbinden mislukt: {coins}",
     title: "Verbind je munten",
     intro:
-      "Kies minstens twee munten en wijs elk naar je eigen node. Een swap heeft twee ketens nodig, dus handelen ontgrendelt zodra twee nodes verbonden en live zijn. Je kunt later munten toevoegen of wijzigen in Instellingen.",
+      "Kies minstens twee munten en verbind elk via Electrum-servers (geen node nodig) of je eigen node. Een swap heeft twee ketens nodig, dus handelen ontgrendelt zodra twee munten verbonden en live zijn. Je kunt later munten toevoegen of wijzigen in Instellingen.",
     progress: "{count} van {min} munten verbonden",
     continue: "Doorgaan",
     live: "Live",
-    nodeDown: "Node ligt eruit",
+    nodeDown: "Niet verbonden",
   },
   wallets: {
-    // pep-dex: plain-language additions.
-    qrAlt: "QR-code van het adres",
-    copyAddress: "Adres kopiëren",
     degraded: "verminderd",
     degradedWalletTip: "De wallet-server is onbereikbaar — het saldo kan verouderd zijn en verzendingen wijken uit naar reserveservers.",
     degradedViewsTip: "{down} van {total} Electrum-servers zijn offline — reserveservers vangen op.",
     intro:
-      "Je munten om te ruilen. Alleen jij hebt de sleutels — PEP-DEX bewaart nooit je munten.",
+      "Dit zijn je eigen wallets, op je Pact-seed of in je eigen node (degene die de engine gebruikt om swaps te funden en opbrengsten te ontvangen) — jouw sleutels, jouw machine. {app} houdt nooit je munten vast.",
     hotSeedNudge:
-      "Bewaar hier alleen wat je wilt ruilen. Gebruik voor spaargeld je eigen wallet.",
+      "Dit is een uitgeef-wallet op een hot seed, geen kluis — veeg aanzienlijke saldi naar je eigen cold/core-wallet.",
     notConnected: "Niet verbonden",
-    notConnectedBody: "Verbind eerst een profiel — de wallet-weergave vereist een draaiende engine.",
+    notConnectedBody: "Verbind eerst een merchant — de wallet-weergave vereist een draaiende engine.",
     noCoins: "Nog geen munten ingesteld",
     noCoinsBody: "Verbind een munt in Instellingen → Munten en zijn wallet verschijnt hier.",
     goToCoins: "Ga naar Munten",
@@ -516,6 +525,8 @@ export const nl: Bundle = {
       "Een vers adres uit je Pact-seed-wallet. Munten die hierheen gestuurd worden verschijnen in het saldo zodra ze bevestigd zijn.",
     receiveIntroRpc:
       "Een vers adres uit de wallet van je node. Munten die hierheen gestuurd worden verschijnen in het saldo zodra ze bevestigd zijn.",
+    qrAlt: "QR-code van het adres",
+    copyAddress: "Adres kopiëren",
     receiveFreshNote:
       "Elke keer dat je dit venster opent krijg je een vers adres. Oude adressen blijven werken — verse zijn alleen beter voor je privacy.",
     sendTitle: "{sym} versturen",
@@ -570,17 +581,17 @@ export const nl: Bundle = {
     bumpConfirm: "Fee verhogen",
   },
   corkboard: {
-    noBoardTitle: "Geen Markt verbonden",
+    noBoardTitle: "Geen Corkboard verbonden",
     noBoardBody:
-      "Een Markt is een gedeeld prikbord waar makers aanbiedingen vastpinnen. Het matcht nooit handels of houdt munten vast — wijs PEP-DEX naar een die je vertrouwt om te bladeren en te plaatsen.",
+      "Een Corkboard is een gedeeld prikbord waar makers aanbiedingen vastpinnen. Het matcht nooit handels of houdt munten vast — wijs {app} naar een die je vertrouwt om te bladeren en te plaatsen.",
     noPairs: "Geen paren beschikbaar",
-    board: "Markt",
+    board: "Corkboard",
     boardSettings: "Configureer in Instellingen",
     filterAll: "Alle",
     filterMine: "Mijne",
     allPairs: "Alle paren",
     wireMismatchTip:
-      "Deze aanbieding is geplaatst door een incompatibele PEP-DEX-versie — een van jullie moet updaten voordat je kunt handelen.",
+      "Deze aanbieding is geplaatst door een incompatibele {app}-versie — een van jullie moet updaten voordat je kunt handelen.",
     allPairsTip:
       "Blader door elk paar op het bord, ook munten die je niet hebt ingesteld — die aanbiedingen zijn alleen te bekijken tot je de munt verbindt.",
     noOffers: "Geen aanbiedingen die je nu kunt aannemen",
@@ -591,7 +602,7 @@ export const nl: Bundle = {
     offerStagedTip:
       "Geplaatst vanaf dit apparaat en wacht op bevestiging terug van een relay. Het adverteert; het wordt live zodra een relay het echoot.",
     take: "Aanbod aannemen",
-    legDown: "Een van de nodes van dit paar ligt eruit — start hem (of controleer Instellingen → Munten) voordat je aanneemt.",
+    legDown: "Een munt van dit paar is niet verbonden — controleer hem in Instellingen → Munten voordat je aanneemt.",
     withdraw: "Terugtrekken",
     withdrawTip: "Trek direct terug — een aanbod vergrendelt nooit fondsen",
     safetyRefund: "veiligheids-refund",
@@ -655,16 +666,16 @@ export const nl: Bundle = {
     noneBody: "Voeg een Nostr-relay toe in Instellingen → Netwerk om aanbiedingen over het netwerk te publiceren en te ontvangen.",
     goToNetwork: "Ga naar Instellingen",
     notConnected: "Niet verbonden",
-    notConnectedBody: "De relay-weergave vereist een draaiende engine — verbind eerst een profiel.",
+    notConnectedBody: "De relay-weergave vereist een draaiende engine — verbind eerst een merchant.",
   },
   swaps: {
     maker: "Maker",
     taker: "Taker",
     title: "Swaps",
-    hint: "Je volledige grootboek — lopende swaps bovenaan, afgeronde handels eronder. Je kunt ook live swaps bedienen vanaf de Markt.",
+    hint: "Je volledige grootboek — lopende swaps bovenaan, afgeronde handels eronder. Je kunt ook live swaps bedienen vanaf de Corkboard.",
     activeTitle: "Onderweg",
     historyTitle: "Geschiedenis",
-    none: "Nog geen swaps — neem een aanbod aan op de Markt.",
+    none: "Nog geen swaps — neem een aanbod aan op de Corkboard.",
     // Active-swaps dock action buttons + the refund-time label.
     cancel: "annuleren",
     dump: "logs dumpen",
@@ -676,8 +687,8 @@ export const nl: Bundle = {
     cancelTitle: "Deze swap annuleren?",
     cancelConfirm: "Swap annuleren",
     cancelKeep: "Behouden",
-    // Abort reason recorded on the swap when cancelled from PEP-DEX.
-    cancelReason: "geannuleerd in PEP-DEX",
+    // Abort reason recorded on the swap when cancelled from Satchel.
+    cancelReason: "geannuleerd in {app}",
     cancelBody:
       "Dit verlaat de swap voordat je hebt gefund. Niets van jou is nog vergrendeld, dus je verliest niets — het aanbod komt alleen niet tot stand.",
     foreignGroup: "Een andere machine · {machine}",
@@ -716,16 +727,15 @@ export const nl: Bundle = {
     },
   },
   fees: {
-    // pep-dex: plain-language additions.
-    total: "Kosten in totaal: ongeveer {give} + {get}",
-    details: "Details tonen",
-    hideDetails: "Details verbergen",
     title: "Voorbeeld netwerkkosten",
     estimated: "geschat",
     provisionalNote: "Deze pactd-build stelt nog geen kostenschatting beschikbaar.",
     summary: "Een swap bestaat uit 2 on-chain transacties waarvoor je betaalt: funding op de geef-keten, redeem op de ontvang-keten.",
     fallbackTip: "Een node was onbereikbaar, dus is een conservatieve standaard-feerate gebruikt — beschouw deze als een schatting.",
     ifItStalls: "(als het vastloopt)",
+    total: "Kosten in totaal: ongeveer {give} + {get}",
+    details: "Details tonen",
+    hideDetails: "Details verbergen",
   },
   funds: {
     checking: "Saldo controleren…",
@@ -757,18 +767,18 @@ export const nl: Bundle = {
     expand: "Log uitklappen",
     // Activity-log lines emitted by the frontend. `{err}` carries a raw engine
     // message (itself not translated — it comes from pactd over the wire).
-    noTauri: "draait niet binnen PEP-DEX — deze UI heeft de Tauri-brug nodig",
+    noTauri: "draait niet binnen {app} — deze UI heeft de Tauri-brug nodig",
     startupError: "opstarten: {err}",
     notConnected: "niet verbonden: {err}",
     connected: "verbonden met pactd {version}",
     listcoinsError: "listcoins: {err}",
-    switchedMerchant: "overgeschakeld naar profiel {id}",
-    renamedMerchant: "profiel hernoemd naar {name}",
-    renameMerchantError: "profiel hernoemen: {err}",
-    switchMerchantError: "profiel wisselen: {err}",
-    loadMerchantError: "profiel laden: {err}",
-    merchantCreated: "profiel {id} aangemaakt",
-    merchantReady: "profiel gereed",
+    switchedMerchant: "overgeschakeld naar merchant {id}",
+    renamedMerchant: "merchant hernoemd naar {name}",
+    renameMerchantError: "merchant hernoemen: {err}",
+    switchMerchantError: "merchant wisselen: {err}",
+    loadMerchantError: "merchant laden: {err}",
+    merchantCreated: "merchant {id} aangemaakt",
+    merchantReady: "merchant gereed",
     actionOk: "{action} {id}: ok",
     actionError: "{action} {id}: {err}",
     diagCopied: "diagnostiek voor {id} gekopieerd ({count} logregels) — plak naar de devs",
@@ -786,7 +796,7 @@ export const nl: Bundle = {
     offerDismissed: "aanbod {id} genegeerd — blijft ingetrokken",
     offerDismissedDeadPair: "aanbod {id} genegeerd — het paar is niet meer geconfigureerd",
     dismissError: "aanbod {id} negeren: {err}",
-    createdSlip: "een privé aanbod-aanbiedingscode aangemaakt — stuur het naar je vriend",
+    createdSlip: "een privé aanbod-slip aangemaakt — stuur het naar je vriend",
     tookPrivateOffer: "privé aanbod {id} aangenomen — het verschijnt nu in je actieve swaps",
     cancelledPrivateOffer: "privé aanbod {id} geannuleerd",
     cancelError: "annuleren: {err}",
@@ -837,19 +847,6 @@ export const nl: Bundle = {
     aborted: "Geannuleerd voordat er geld bewoog.",
   },
   progress: {
-    // pep-dex: plain-language additions.
-    step: "Stap {n} van 4",
-    step1: "Partner gevonden — ruil wordt voorbereid",
-    step2: "Je munten worden veilig vastgezet",
-    step3: "Beide kanten vastgezet — wordt afgerond",
-    step4: "Bijna klaar — je munten komen eraan",
-    eta: "nog ongeveer {min} min",
-    calm: "Je hoeft niets te doen — laat PEP-DEX gewoon open. Lukt een ruil niet, dan krijg je je munten automatisch terug.",
-    offTip: "Als je computer uitgaat, blijven je munten veilig. Zet hem weer aan en open PEP-DEX — de ruil gaat verder. Lukt het niet, dan krijg je je munten automatisch terug zodra de veiligheidstijd voorbij is.",
-    state: {
-      refunded: "Terugbetaald",
-      aborted: "Geannuleerd",
-    },
     awaitingLock: "Wachten op hun vergrendeling",
     awaitingOurLock: "Wachten op jouw vergrendeling",
     awaitingClaim: "Wachten op hun claim",
@@ -865,7 +862,7 @@ export const nl: Bundle = {
     tab: "Meldingen",
     section: "Bureaubladmeldingen",
     intro:
-      "Swaps duren even en lopen vanzelf — krijg een OS-melding wanneer er een een mijlpaal bereikt terwijl PEP-DEX op de achtergrond staat. Er verschijnt niets zolang je naar het venster kijkt.",
+      "Swaps duren even en lopen vanzelf — krijg een OS-melding wanneer er een een mijlpaal bereikt terwijl {app} op de achtergrond staat. Er verschijnt niets zolang je naar het venster kijkt.",
     master: "Meldingen inschakelen",
     masterHint: "Hoofdschakelaar — zet elke melding hieronder aan of uit.",
     evStarted: "Swap gestart",
@@ -881,12 +878,12 @@ export const nl: Bundle = {
     evReorgHint:
       "Een chain-reorganisatie raakte een swap waar je in zit — wordt opnieuw gecontroleerd.",
     test: "Stuur een testmelding",
-    testTitle: "PEP-DEX",
+    testTitle: "{app}",
     testBody: "Meldingen werken.",
     denied:
-      "Het OS blokkeert meldingen — sta PEP-DEX toe in de meldingsinstellingen van je systeem.",
+      "Het OS blokkeert meldingen — sta {app} toe in de meldingsinstellingen van je systeem.",
     testSent:
-      "Doorgegeven aan het OS. Als er geen melding verscheen: ontwikkelbuilds (niet-geïnstalleerd) worden vaak onderdrukt — Windows toont meldingen alleen betrouwbaar voor geïnstalleerde apps. De geïnstalleerde PEP-DEX meldt gewoon; controleer ook Niet storen / meldingsinstellingen.",
+      "Doorgegeven aan het OS. Als er geen melding verscheen: ontwikkelbuilds (niet-geïnstalleerd) worden vaak onderdrukt — Windows toont meldingen alleen betrouwbaar voor geïnstalleerde apps. De geïnstalleerde {app} meldt gewoon; controleer ook Niet storen / meldingsinstellingen.",
     titleStarted: "Swap gestart",
     titleLocks: "Swap-update",
     titleCompleted: "Swap voltooid",
@@ -894,10 +891,10 @@ export const nl: Bundle = {
     titleReorg: "Reorg-waarschuwing",
     reorgBody:
       "{coin}: chain-reorganisatie gedetecteerd — bevestigingen worden opnieuw gecontroleerd.",
-    trayNone: "PEP-DEX — geen swaps onderweg",
-    trayOne: "PEP-DEX — 1 swap onderweg",
-    trayMany: "PEP-DEX — {count} swaps onderweg",
-    trayOpen: "PEP-DEX openen",
+    trayNone: "{app} — geen swaps onderweg",
+    trayOne: "{app} — 1 swap onderweg",
+    trayMany: "{app} — {count} swaps onderweg",
+    trayOpen: "{app} openen",
     trayQuit: "Afsluiten",
   },
   exit: {
@@ -909,7 +906,7 @@ export const nl: Bundle = {
     liveBodyMany:
       "{count} swaps zijn halverwege. Ze worden beheerd door on-chain timelocks — de engine moet blijven draaien om te redeemen of refunden voor de deadline.",
     keepRunningExplain:
-      "Het venster sluiten houdt de engine op de achtergrond draaiend, zodat hij de swap headless afrondt. Je kunt PEP-DEX op elk moment heropenen om te controleren.",
+      "Het venster sluiten houdt de engine op de achtergrond draaiend, zodat hij de swap headless afrondt. Je kunt {app} op elk moment heropenen om te controleren.",
     forceQuitWarn: "Nu geforceerd afsluiten stopt de engine en kan fondsen verliezen.",
     // {word} is the confirm word below; a translation may localize both together.
     typeToConfirm: "Om toch geforceerd af te sluiten, typ {word} hieronder.",
@@ -920,38 +917,29 @@ export const nl: Bundle = {
     forceQuit: "Geforceerd afsluiten",
     offersTitle: "Je hebt aanbiedingen geplaatst",
     offersBodyOne:
-      "1 aanbod van jou staat nog op de Markt. Aanbiedingen vergrendelen niets, maar het laten staan betekent dat tegenpartijen het nog kunnen aannemen terwijl PEP-DEX gesloten is — de engine bedient de aanname.",
+      "1 aanbod van jou staat nog op de Corkboard. Aanbiedingen vergrendelen niets, maar het laten staan betekent dat tegenpartijen het nog kunnen aannemen terwijl {app} gesloten is — de engine bedient de aanname.",
     offersBodyMany:
-      "{count} aanbiedingen van jou staan nog op de Markt. Aanbiedingen vergrendelen niets, maar ze laten staan betekent dat tegenpartijen ze nog kunnen aannemen terwijl PEP-DEX gesloten is — de engine bedient de aannames.",
+      "{count} aanbiedingen van jou staan nog op de Corkboard. Aanbiedingen vergrendelen niets, maar ze laten staan betekent dat tegenpartijen ze nog kunnen aannemen terwijl {app} gesloten is — de engine bedient de aannames.",
     withdrawExit: "Trek alles terug & sluit af",
     handoffFailed:
-      "De engine kon niet op de achtergrond blijven draaien: {err}. PEP-DEX blijft open en de engine blijft je swaps bewaken — los het probleem op en probeer het opnieuw.",
+      "De engine kon niet op de achtergrond blijven draaien: {err}. {app} blijft open en de engine blijft je swaps bewaken — los het probleem op en probeer het opnieuw.",
   },
   unlock: {
-    title: "Profiel ontgrendelen",
+    title: "Merchant ontgrendelen",
     body:
-      "Het seed van dit profiel is versleuteld. Voer de wachtwoordzin in om het voor deze sessie te ontgrendelen — PEP-DEX houdt het alleen in het geheugen en vergeet het bij afsluiten.",
-    switchMerchant: "Profiel wisselen",
+      "Het seed van deze merchant is versleuteld. Voer de wachtwoordzin in om het voor deze sessie te ontgrendelen — {app} houdt het alleen in het geheugen en vergeet het bij afsluiten.",
+    switchMerchant: "Merchant wisselen",
     unlock: "Ontgrendelen",
   },
   fx: {
-    cashrate: "Mijn koers ({sym})",
+    cashrate: "Cashrate ({sym})",
     cashrateTip:
-      "Wat jij 1 {sym} noemt in je eigen geld — EUR, USD, RMB, waar je ook in denkt. Elk ~Cash-bedrag is afgeleid van jouw koersen, per munt onthouden. Alleen weergave — PEP-DEX haalt nooit prijzen op.",
+      "Wat jij 1 {sym} noemt in je eigen geld — EUR, USD, RMB, waar je ook in denkt. Elk ~Cash-bedrag is afgeleid van jouw koersen, per munt onthouden. Alleen weergave — {app} haalt nooit prijzen op.",
     cashrateNoContext:
-      "Hier grijs — de koers hoort bij het paar dat je bekijkt. Open de Markt of een aanbodformulier om de koers voor zijn quote-munt in te stellen.",
+      "Hier grijs — de koers hoort bij het paar dat je bekijkt. Open de Corkboard of een aanbodformulier om de koers voor zijn quote-munt in te stellen.",
     cashUnit: "~Cash",
     refTip:
-      "Tegen je eigen koers — jouw referentie, geen marktprijs. Beide legs van een aanbod zijn tegen de eigen prijs evenveel waard. Stel koersen in via de chip in de koptekst.",
-  },
-  // pep-dex: plain-language error explanations (technical detail follows in brackets).
-  errors: {
-    funds: "Niet genoeg munten hiervoor (inclusief kosten).",
-    network: "Geen verbinding met de server. Controleer je internet en probeer het zo opnieuw.",
-    engine: "PEP-DEX start nog op. Wacht even en probeer het opnieuw.",
-    passphrase: "Het wachtwoord klopt niet.",
-    address: "Dit adres is niet geldig voor deze munt.",
-    tooSmall: "Het bedrag is te klein.",
+      "Tegen je eigen Cashrate — jouw referentie, geen marktprijs. Beide legs van een aanbod zijn tegen de eigen prijs evenveel waard. Stel koersen in via de chip in de koptekst.",
   },
   common: {
     cancel: "Annuleren",
